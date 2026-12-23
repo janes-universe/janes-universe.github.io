@@ -24,19 +24,49 @@
     console.info('[Kampung Piksel] firebase-config.js belum diisi, jadi game jalan dalam mode solo.');
     return;
   }
-  if (typeof firebase === 'undefined') {
-    window.claude = SOLO;
-    console.warn('[Kampung Piksel] SDK Firebase gagal dimuat (internet/pemblokir?), jadi game jalan dalam mode solo.');
-    return;
+  var auth = null, rtdb = null, sdkP = null;
+  var ROOT = 'kp';
+  var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+
+  function mulaiSdk() {
+    if (rtdb) return;
+    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CFG);
+    auth = firebase.auth();
+    rtdb = firebase.database();
+  }
+  function lengkap() { return typeof firebase !== 'undefined' && typeof firebase.auth === 'function' && typeof firebase.database === 'function'; }
+  function muatSkrip(nama) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = SDK + nama + '-compat.js';
+      s.onload = function () { ok(); };
+      s.onerror = function () { s.remove(); var e = new Error('sdk'); e.code = 'solo/sdk'; no(e); };
+      document.head.appendChild(s);
+    });
+  }
+  // SDK biasanya sudah ada lewat <head>; kalau gagal (jaringan atau pemblokir), dicoba lagi di sini
+  function siapkanSdk() {
+    if (lengkap()) { try { mulaiSdk(); return Promise.resolve(); } catch (e) { return Promise.reject(e); } }
+    if (!sdkP) {
+      sdkP = (typeof firebase === 'undefined' ? muatSkrip('app') : Promise.resolve())
+        .then(function () { return typeof firebase.auth === 'function' ? null : muatSkrip('auth'); })
+        .then(function () { return typeof firebase.database === 'function' ? null : muatSkrip('database'); })
+        .then(function () { mulaiSdk(); });
+      sdkP.catch(function () { sdkP = null; });
+    }
+    return sdkP;
   }
 
-  firebase.initializeApp(CFG);
-  var auth = firebase.auth();
-  var rtdb = firebase.database();
-  var ROOT = 'kp';
-
+  // Saat game baru dibuka, laptop lambat bisa macet belasan detik. Detik macet itu tidak dihitung,
+  // jadi sambungan yang sebenarnya baik tidak dianggap gagal.
   function withTimeout(p, ms) {
-    return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
+    return new Promise(function (ok, no) {
+      var sisa = ms, lalu = Date.now(), iv = setInterval(function () {
+        var n = Date.now(); sisa -= Math.min(n - lalu, 500); lalu = n;
+        if (sisa <= 0) { clearInterval(iv); var e = new Error('timeout'); e.code = 'solo/timeout'; no(e); }
+      }, 250);
+      p.then(function (v) { clearInterval(iv); ok(v); }, function (e) { clearInterval(iv); no(e); });
+    });
   }
 
   // ---------- identitas (login anonim, tanpa akun) ----------
@@ -45,8 +75,10 @@
     if (!uidPromise) {
       uidPromise = new Promise(function (resolve, reject) {
         var done = false;
-        auth.onAuthStateChanged(function (u) { if (u && !done) { done = true; resolve(u.uid); } });
-        auth.signInAnonymously().catch(function (e) { if (!done) { done = true; uidPromise = null; reject(e); } });
+        siapkanSdk().then(function () {
+          var lepas = auth.onAuthStateChanged(function (u) { if (u && !done) { done = true; resolve(u.uid); if (typeof lepas === 'function') lepas(); } });
+          return auth.signInAnonymously();
+        }).catch(function (e) { if (!done) { done = true; uidPromise = null; reject(e); } });
       });
     }
     return uidPromise;
@@ -211,6 +243,7 @@
     function attach() {
       if (valueHandler || closed) return;
       valueHandler = ref.on('value', function (s) { emit(s.val() || {}); }, function (e) {
+        valueHandler = null; // supaya boleh mendengarkan lagi saat disambung ulang
         var list = subs.slice(); subs = [];
         list.forEach(function (sub) { if (sub.onClose) { try { sub.onClose(dbErr(e)); } catch (x) { console.error(x); } } });
       });
@@ -235,14 +268,16 @@
     }
 
     // setelah koneksi putus lalu tersambung lagi, tampilkan diri lagi di room
-    rtdb.ref('.info/connected').on('value', function (s) {
-      if (s.val() === true && wrote && !closed) {
-        try { mine.onDisconnect().remove(); } catch (e) { /* abaikan */ }
-        var enc = encode(presence);
-        sentH = enc.h; sentC = enc.c;
-        mine.set({ u: uid, h: enc.h, c: enc.c }).catch(function () {});
-      }
-    });
+    function tampilLagi() {
+      if (!wrote || closed) return;
+      try { mine.onDisconnect().remove(); } catch (e) { /* abaikan */ }
+      var enc = encode(presence);
+      sentH = enc.h; sentC = enc.c;
+      mine.set({ u: uid, h: enc.h, c: enc.c }).catch(function () {});
+    }
+    rtdb.ref('.info/connected').on('value', function (s) { if (s.val() === true) tampilLagi(); });
+    // halaman dibuka lagi dari tombol kembali (iPhone): diri sendiri sudah terhapus saat halaman ditinggal
+    window.addEventListener('pageshow', function (e) { if (e.persisted) tampilLagi(); });
 
     return {
       presence: function (patch) {
@@ -288,22 +323,33 @@
   }
 
   // ---------- pintu masuk ----------
+  // Yang gagal tidak disimpan, jadi game boleh memanggil use() lagi untuk mencoba menyambung ulang.
   var cache = {};
+  var alasan = '';
   window.claude = {
+    online: {
+      alasan: function () { return alasan; },
+      // memberi tahu game saat sambungan ke server hidup (true) atau putus (false)
+      pantau: function (fn) { if (rtdb) rtdb.ref('.info/connected').on('value', function (s) { fn(s.val() === true); }); }
+    },
     use: function (name) {
+      if (name !== 'user' && name !== 'db' && name !== 'room') return Promise.resolve(null);
       if (cache[name]) return cache[name];
-      cache[name] = (async function () {
+      var p = cache[name] = (async function () {
         try {
-          var uid = await withTimeout(getUid(), 15000);
+          var uid = await withTimeout(getUid(), 20000);
+          alasan = '';
           if (name === 'user') return makeUser(uid);
           if (name === 'db') return makeDb(uid);
-          if (name === 'room') return makeRoom(uid);
+          return makeRoom(uid);
         } catch (e) {
-          console.warn('[Kampung Piksel] gagal masuk online (' + name + '):', e && (e.code || e.message));
+          alasan = String((e && (e.code || e.message)) || 'tidak diketahui').slice(0, 80);
+          console.warn('[Kampung Piksel] gagal masuk online (' + name + '):', alasan);
         }
         return null;
       })();
-      return cache[name];
+      p.then(function (v) { if (!v && cache[name] === p) delete cache[name]; });
+      return p;
     }
   };
 })();

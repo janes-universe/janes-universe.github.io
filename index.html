@@ -39,7 +39,7 @@ bersih()})();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="net-shim.js"></script>
+<script src="net-shim.js?v=27"></script>
 </head>
 <body>
 <div id="app">
@@ -2962,7 +2962,7 @@ function renderQ(){const tg=target();const n=doneCount();$('#qc').textContent=n+
 function renderPlayers(){const rows=[`<li><span class="dot" style="background:${SH[S.look[3]]}"></span><span>${esc(S.name||'Kamu')} (kamu)</span><span class="z">★${doneCount()} · ${ZN[me.z]}${me.sit?' · duduk':''}</span></li>`];
  for(const e of others.values())rows.push(`<li data-p="${esc(e.peer)}" class="${follow===e.peer?'fol':''}" title="Klik untuk menampilkan panah ke ${esc(e.n)}"><span class="dot" style="background:${SH[e.lk[3]]}"></span><span>${esc(e.n)}${e.mine?' (tab lain)':''}${follow===e.peer?' ➜':''}</span><span class="z">★${e.s} · ${ZN[e.z]}${e.st?' · duduk':''}</span></li>`);
  $('#pl').innerHTML=rows.join('');$('#pc').textContent=String(1+others.size);
- if(room){$('#net').textContent=`Online: ${1+others.size}`;$('#net').classList.add('on')}}
+ netTeks()}
 function chanUI(){const b=$('#chs');if(me.z==='rapat'){b.innerHTML='<button type="button" class="on" disabled>Ruang Rapat · khusus</button>'}else{b.innerHTML=['n','a'].map(c=>`<button type="button" data-c="${c}" class="${chan===c?'on':''}">${c==='n'?'Sekitar':'Semua'}</button>`).join('')}}
 $('#chs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;chan=b.dataset.c;chanUI()});
 
@@ -3593,13 +3593,13 @@ const vPid=v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v)?v:null;
 function vSlot(d){if(!d||typeof d!=='object')return null;const o=vId(d.o);if(!o)return {o:null};return {o,q:vId(d.q),p:vPid(d.p),n:clean(d.n,14)||'Warga',f:d.v===10?vFurn(d.f):(()=>{try{if(d.v===9)return RUMAH9.mig9(vFurn(d.f),clampN(d.l|0,0,2)).out;return RUMAH9.migList(d.v===7?vFurn(d.f):migF(vFurn(d.f)),clampN(d.l|0,0,2)).out}catch(_){return []}})(),l:clampN(d.l|0,0,2),hd:window.RUMAH25?RUMAH25.vHd(d.hd):d.hd,ht:window.RUMAH25?RUMAH25.vHt(d.ht):d.ht,y:vYard(d.v>=9?d.y:RUMAH9.yardOld(d.y)),ts:typeof d.ts==='number'?d.ts:0}}
 function vNotes(d){if(!d||typeof d!=='object'||!Array.isArray(d.L))return null;const L=[];for(const e of d.L.slice(-30)){if(!e||typeof e!=='object')continue;const t=clean(e.t,80),o=vId(e.o),h=e.h|0;if(!t||!o||!HOUSES[h]||!HOUSES[h].empty)continue;L.push({h,o,t,ts:typeof e.ts==='number'?e.ts:0})}return {n:clean(d.n,14)||'Warga',L}}
 function vScore(d){if(!d||typeof d!=='object')return null;const f=Number.isInteger(d.f)&&d.f>=0&&d.f<FISH.length?d.f:-1;return {n:clean(d.n,14)||'Warga',p:vPid(d.p),wk:d.wk|0,k:clampN(d.k|0,0,1e7),f,cm:f>=0?clampN(+d.cm||0,0,999):0,lv:clampN(d.lv|0,1,30)}}
-(async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return;const [u,d]=await Promise.all([window.claude.use('user'),window.claude.use('db')]);if(!u||!d)return;
- const id=await u.id();if(!vId(id))return;ME_ID=id;DB=d;try{if(await u.can('data.write')===false)dbRO=true}catch(e){}
+async function sambungDb(){if(DB)return;try{if(!window.claude||typeof window.claude.use!=='function')return;const [u,d]=await Promise.all([window.claude.use('user'),window.claude.use('db')]);if(!u||!d||DB)return;
+ const id=await u.id();if(!vId(id)||DB)return;ME_ID=id;DB=d;try{if(await u.can('data.write')===false)dbRO=true}catch(e){}
  d.collection('houses').onSnapshot(s=>{for(const k of Object.keys(SLOT))delete SLOT[k];for(const x of s.docs){const m=/^h(\d{1,3})$/.exec(x.id);if(!m)continue;const i=+m[1];if(!HOUSES[i]||!HOUSES[i].empty)continue;const v=vSlot(x.data());if(v&&v.o)SLOT[i]=v}
   if(!s.metadata.fromCache){slotsReady=true;reconcile()}},()=>{});
  d.collection('notes').onSnapshot(s=>{NOTES.clear();for(const x of s.docs){const v=vNotes(x.data());if(v)NOTES.set(x.id,v)}if(!s.metadata.fromCache){notesReady=true;checkNotes()}if(pnl==='gb')renderGB()},()=>{});
  d.collection('scores').onSnapshot(s=>{SCORES.clear();for(const x of s.docs){const v=vScore(x.data());if(v)SCORES.set(x.id,v)}scoresReady=true;if(pnl==='lb')renderLB()},()=>{});
-}catch(e){}})();
+}catch(e){}}sambungDb();
 const slotBody=()=>({o:ME_ID,q:S.idL||null,p:S.uid,n:S.name,f:S.furn,l:S.hlv,y:yardPub(),hd:window.RUMAH25?RUMAH25.hd():null,ht:window.RUMAH25?RUMAH25.ht():null,v:10,ts:S.hts||Date.now()});
 async function claimSlot(hi){if(!DB||!ME_ID)return 'local';if(dbRO)return 'ro';try{const ref=DB.doc('houses/h'+hi);const r=await ref.acquire({holder:ME_ID,ttlMs:6000});if(!r||!r.acquired)return 'busy';
  const s=await ref.get();const d=s.exists?s.data():null;if(d&&vId(d.o)&&d.o!==ME_ID)return 'taken';if(!S.hts)S.hts=Date.now();await ref.set(slotBody());SLOT[hi]=vSlot(slotBody());return 'ok'}catch(e){if(e&&e.code==='invalid_argument'){dbRO=true;return 'ro'}return 'err'}}
@@ -4332,15 +4332,34 @@ function sendChat(raw){const t=clean(raw,120);if(!t)return;const now=Date.now();
  for(const e of others.values())if(!e.mine&&(me.z==='rapat'?e.z==='rapat':nearE(e)&&Math.hypot(e.rx-me.x,e.ry-me.y)<=6*T||(me.z!=='luar'&&e.z===me.z))){complete('m7');break}
  if(!room&&!S.done.m7)sys('Belum ada teman online. Pesan ini hanya terlihat olehmu.')}
 function emote(k){myEmo={i:++emI,k};me.emo={k:EMO[k],until:performance.now()+2500};pushPresence(true)}
-(async()=>{let r=null;const tm=setTimeout(()=>{if(!room)setNet('Mencari teman…')},6000);
+/* Menyambung ke teman. Kalau gagal, game tetap jalan sendiri dan mencoba lagi terus dengan jeda; alasannya bisa dibaca dengan menekan tulisan status. */
+const SB={jalan:false,coba:0,t:0,hidup:false,solo:false,pesan:false};
+function netTeks(){if(!room)return;if(SB.hidup)setNet(`Online: ${1+others.size}`,true);else setNet('Menyambung…')}
+const bisaUlang=()=>!!(window.claude&&window.claude.online);
+function sebabSolo(){if(!bisaUlang())return location.protocol==='file:'?'Ini file untuk dicek, bukan game online, jadi selalu bermain sendiri. Untuk main bareng, buka janes-universe.github.io.':'Di halaman ini main bareng belum tersedia, jadi kamu bermain sendiri.';
+ if(navigator.onLine===false)return 'Perangkatmu sedang tidak tersambung ke internet.';const a=window.claude.online.alasan();
+ if(/sdk/.test(a))return 'Bagian untuk main bareng tidak bisa dimuat. Biasanya karena pemblokir iklan, VPN, atau jaringan yang membatasi. Coba matikan pemblokirnya untuk game ini, atau pakai internet lain.';
+ if(/timeout|network/.test(a))return 'Server main bareng tidak menjawab. Biasanya karena internet lambat, VPN, atau jaringan yang membatasi. Coba pakai internet lain.';
+ if(/storage|cookie/.test(a))return 'Browser ini tidak mengizinkan penyimpanan situs. Izinkan cookie untuk game ini, atau pakai jendela biasa, bukan penyamaran.';
+ return 'Server main bareng menolak sambungan ini.'}
+function infoNet(){if(room&&SB.hidup){toast(others.size?`Tersambung. Ada ${others.size} teman yang sedang main.`:'Tersambung. Belum ada teman lain yang sedang main.');return}
+ const a=bisaUlang()?window.claude.online.alasan():'',t=(room?'Sedang menyambung ke server main bareng. Kalau lama, periksa internetmu.':sebabSolo())+(a?` (kode: ${a})`:'');if(!started||dlg){toast(t);return}
+ say({n:'Main bareng',cat:true},[{t,o:bisaUlang()&&!room?[['Sambungkan sekarang',()=>{closeDlg();SB.coba=0;sambung()}],['Tutup',closeDlg]]:[['Tutup',closeDlg]]}])}
+function jadwal(){clearTimeout(SB.t);if(room||!bisaUlang())return;SB.t=setTimeout(sambung,[4,8,15,30][Math.min(SB.coba++,3)]*1000)}
+function kePisah(){room=null;others.clear();setNet('Mode solo');renderPlayers();jadwal()}
+async function sambung(){if(room||SB.jalan)return;SB.jalan=true;clearTimeout(SB.t);let r=null;if(SB.solo)setNet('Menyambung…');const tm=setTimeout(()=>{if(!room)setNet('Mencari teman…')},6000);
  try{if(window.claude&&typeof window.claude.use==='function')r=await window.claude.use('room')}catch(e){}
- clearTimeout(tm);
- if(!r){setNet('Mode solo');sys('Mode solo: kamu tetap bisa main dan menyelesaikan misi. Supaya teman bisa ikut, bagikan game ini lewat tombol Bagikan.');return}
- room=r;setNet('Online: 1',true);
- room.onPeers(onLobby,()=>{room=null;others.clear();setNet('Mode solo');renderPlayers()});
+ clearTimeout(tm);SB.jalan=false;
+ if(!r){SB.solo=true;setNet('Mode solo');if(!SB.pesan){SB.pesan=true;sys(bisaUlang()?'Belum tersambung ke teman, jadi kamu main sendiri dulu. Game akan mencoba lagi sendiri. Tekan tulisan Mode solo untuk melihat sebabnya.':'Mode solo: '+sebabSolo())}jadwal();return}
+ room=r;SB.solo=false;SB.coba=0;SB.pesan=false;
+ if(bisaUlang()&&!SB.pantau){SB.pantau=true;SB.hidup=false;window.claude.online.pantau(v=>{SB.hidup=v;if(room)netTeks()})}else if(!bisaUlang())SB.hidup=true;
+ netTeks();r.onPeers(onLobby,kePisah);
  setTimeout(()=>{netReady=true},2500);
- sys('Terhubung. Teman yang membuka game ini akan muncul di peta.');
- if(started){pushPresence(true);if(me.z==='rapat')enterRapat()}})();
+ sys('Terhubung. Teman yang membuka game ini akan muncul di peta.');sambungDb();
+ pState='';if(started){pushPresence(true);if(me.z==='rapat')enterRapat()}}
+addEventListener('online',()=>{SB.coba=0;sambung()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!room&&SB.solo){SB.coba=0;sambung()}});
+{const n=$('#net');n.style.cursor='pointer';n.setAttribute('role','button');n.tabIndex=0;n.addEventListener('click',infoNet);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();infoNet()}})}
+sambung();
 
 /* ---------- input ---------- */
 const keys=new Set();
