@@ -11785,8 +11785,8 @@ function turun(){if(!A.on)return;const k=RD.kind;RD.kind=null;if(RD.cb){try{RD.c
  if(k){const a=(S.c8=S.c8&&typeof S.c8==='object'?S.c8:{});a.n=(a.n||0)+1;if(!a[k]){a[k]=1;try{addXp(4)}catch(_){}toast('Pengalaman baru: naik '+NAMA[k]+'. +4 XP','gold')}save()}}
 const NAMA={bus:'bus',angkot:'angkot',kereta:'kereta',kapal:'feri',ojek:'ojek',perahu:'perahu',gantung:'kereta gantung'};
 const SCID={bus:'naik_bus',angkot:'naik_bus',kereta:'naik_kereta',kapal:'naik_kapal',ojek:'naik_ojek',perahu:'naik_perahu',gantung:'naik_gantung'};
-const DUR={bus:16,angkot:14,kereta:22,kapal:22,ojek:13,perahu:11,gantung:18};
-const VEL={bus:60,angkot:60,kereta:95,kapal:34,ojek:70,perahu:30,gantung:26};
+const DUR={bus:16,angkot:14,kereta:13,kapal:22,ojek:13,perahu:11,gantung:18};
+const VEL={bus:60,angkot:60,kereta:130,kapal:34,ojek:70,perahu:30,gantung:26};
 /* kind, tujuan, tile tujuan dunia (boleh null), opsi {scene, bio, dur} */
 function naik(kind,ke,tx,ty,o){o=o||{};const id=SCID[kind];if(!id||!SC[id])return false;if(!started)return false;
  Object.assign(RD,{kind,ke,dest:tx!=null?[tx*T+8,ty*T+12]:(o.px||null),t:0,dur:o.dur||DUR[kind],ok:0,okT:0,scene:o.scene||null,bio:o.bio||['desa'],v:VEL[kind],auto:['ojek','perahu','gantung'].includes(kind),rute:o.rute||null,cb:o.cb||null});OFS=0;
@@ -12005,7 +12005,7 @@ pr.props.push({sy:6*T+15,d:(c,t)=>{/* papan tujuan */const X=19*T,Y=5*T-6;R(c,X+
  for(const x of [6,17]){const X2=x*T;R(c,X2,5*T-20,2,2*T+18,'#3a3a44');R(c,X2-4,5*T-24,10,5,'#2a2a34');R(c,X2-3,5*T-20,8,3,'#fff3b0')}}});
 pr.init=()=>{pr.actors.length=0};
 pr.enter=()=>{PR8.t=0;pr.actors.length=0;for(const s of pr.seats)if(Math.random()<.35){const [x,y]=tc(s.x,s.y);pr.actors.push(actor({n:'',lk:rLook(),x,y,d:1,sit:true,seat:s,sp:0}))}};
-pr.upd=(dt,t)=>{PR8.t+=dt;if(PR8.mode==='tunggu'&&PR8.t>3&&!PR8.bel){PR8.bel=1;try{snd.sfx('bell')}catch(_){}}};
+pr.upd=(dt,t)=>{PR8.t+=dt*1.7;if(PR8.mode==='tunggu'&&PR8.t>3&&!PR8.bel){PR8.bel=1;try{snd.sfx('bell')}catch(_){}}};
 const naikPeron=()=>{if(PR8.t<3.4){toast('Keretanya belum berhenti. Tunggu sebentar.');return}const h=PR8.h;PR8.bel=0;
  NAIK8('kereta',PR8.ke,null,null,{bio:PR8.bio,scene:'peron',cb:()=>{PR8.mode='tiba';PR8.dest=[h.x*T+8,h.y*T+12];PR8.t=0}})};
 pr.spots=[{x:11,y:5,d:1,r:22,ok:()=>PR8.mode==='tunggu',t:()=>PR8.t<3.4?'tunggu kereta berhenti':'naik kereta ke '+PR8.ke,f:naikPeron},
