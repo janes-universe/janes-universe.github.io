@@ -304,21 +304,281 @@
     };
   }
 
+  // ---------- lobi hemat: kuat untuk ratusan pemain ----------
+  // Data tiap pemain dibagi empat supaya yang sering berubah hanya dikirim ke orang di dekatnya:
+  //   rooms/profil  : hal yang jarang berubah (penampilan, isi rumah)      -> semua orang
+  //   rooms/kabar   : pesan, ajakan, telepon, permainan bersama            -> semua orang
+  //   rooms/lobby   : nama, tempat, level, dan letak kasar sesekali        -> semua orang
+  //   rooms/<wilayah>: langkah dan gerakan                                 -> hanya yang sewilayah
+  var SAMAR = { x: 1, y: 1, d: 1, mv: 1, sx: 1, sy: 1 };
+  var K_PROFIL = daftar('lk hf hy hd ht hl hm wk fl bm pk pt pa kl');
+  var K_LOBI = daftar('g n uid z s sn rm ri lv kv k9 pa7 rv sc ar');
+  var K_DEKAT = daftar('fi h b st a35 hh hi gt hpx ob ay ar ae as ak9 ab ag bs sm lt km g35 dk ig kk bpj');
+  function daftar(t) { var o = {}; t.split(' ').forEach(function (k) { o[k] = 1; }); return o; }
+  var PETAK_X = 704, PETAK_Y = 512, TEPI = 64;
+
+  function makeLobi(uid, peerId) {
+    var root = rtdb.ref(ROOT + '/rooms');
+    var presence = {}, mulai = false, closed = false, subs = [];
+    var tulisan = {};            // jalur -> tulisan terakhir {h,c}
+    var orang = {};              // peer -> {lobby, profil, kabar, dekat: {wilayah: node}, urut}
+    var kotor = {}, penuhT = 0, emitT = null, emitL = 0, prev = {};
+    var pantau = {};             // wilayah -> {ref, fn}
+    var jadwal = {}, terakhir = {};
+    var wil = null, sel = null, urut = 0, tutupLama = [];
+    var hitung = 0;              // jumlah pemain lain di lobi
+
+    // ----- menulis -----
+    function simpul(ch) { return root.child(ch).child(peerId); }
+    function tulis(ch, isi, paksa) {
+      if (closed) return;
+      var l = tulisan[ch], upd = {};
+      if (!l || paksa) {
+        try { simpul(ch).onDisconnect().remove(); } catch (e) { /* abaikan */ }
+        tulisan[ch] = { h: isi.h, c: isi.c };
+        simpul(ch).set({ u: uid, h: isi.h, c: isi.c }).catch(gagal);
+        return;
+      }
+      if (isi.h !== l.h) upd.h = isi.h;
+      if (isi.c !== l.c) upd.c = isi.c;
+      if (!Object.keys(upd).length) return;
+      if ('h' in upd) l.h = upd.h;
+      if ('c' in upd) l.c = upd.c;
+      simpul(ch).update(upd).catch(gagal);
+    }
+    function gagal(e) { console.warn('[Kampung Piksel] presence gagal:', e && e.code); }
+    function hapus(ch) {
+      delete tulisan[ch];
+      try { simpul(ch).onDisconnect().cancel(); } catch (e) { /* abaikan */ }
+      return simpul(ch).remove().then(function () {}, function () {});
+    }
+    function angka(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+    function letak() {
+      var p = presence;
+      if (!('x' in p)) return '';
+      var a = [angka(p.x), angka(p.y), angka(p.d), angka(p.mv)];
+      if (typeof p.sx === 'number' && p.sn) a.push(angka(p.sx), angka(p.sy));
+      return a.join('|');
+    }
+    var arL = null;
+    function bagi(jenis) {
+      var o = {}, k, v;
+      for (k in presence) {
+        v = presence[k];
+        if (SAMAR[k] || v === null || v === undefined) continue;
+        if (jenis === 'dekat') { if (K_DEKAT[k]) o[k] = v; }
+        else if (jenis === 'profil') { if (K_PROFIL[k]) o[k] = v; }
+        else if (jenis === 'lobby') { if (K_LOBI[k]) o[k] = v; }
+        else if (!K_DEKAT[k] && !K_PROFIL[k] && !K_LOBI[k]) o[k] = v;
+      }
+      // keadaan arena berubah tiap saat; di lobi cukup salinan lama supaya jumlah pemainnya terlihat
+      if (jenis === 'lobby') { if (!o.ar) arL = null; else { if (!arL || arL[0] !== o.ar[0]) arL = o.ar; o.ar = arL; } }
+      return JSON.stringify(o);
+    }
+    // jeda kirim langkah: makin ramai wilayahnya, makin jarang, jadi beban tiap orang tetap
+    function jedaDekat() {
+      var n = 0, pid;
+      for (pid in orang) if (orang[pid].dekat) n++;
+      return Math.min(2500, Math.max(100, n * 14));
+    }
+    function jedaJauh() { return hitung <= 12 ? 3000 : hitung <= 50 ? 8000 : 20000; }
+    function antre(nama, jeda, fn) {
+      if (jadwal[nama]) return;
+      jadwal[nama] = setTimeout(function () {
+        jadwal[nama] = null;
+        if (closed) return;
+        terakhir[nama] = Date.now();
+        fn();
+      }, Math.max(0, jeda - (Date.now() - (terakhir[nama] || 0))));
+    }
+    function wilayahku() {
+      var p = presence;
+      if (Array.isArray(p.ar) && p.ar.length) return { n: 'a_' + bersih(p.ar[0]) };
+      if (p.sn) return { n: 's_' + bersih(p.sn) };
+      if (p.rm) return { n: 'r_' + bersih(p.rm) };
+      var x = angka(p.x), y = angka(p.y);
+      if (sel && x > sel.x * PETAK_X - TEPI && x < (sel.x + 1) * PETAK_X + TEPI && y > sel.y * PETAK_Y - TEPI && y < (sel.y + 1) * PETAK_Y + TEPI) return { n: 'o_' + sel.x + '_' + sel.y, x: sel.x, y: sel.y };
+      sel = { x: Math.max(0, Math.floor(x / PETAK_X)), y: Math.max(0, Math.floor(y / PETAK_Y)) };
+      return { n: 'o_' + sel.x + '_' + sel.y, x: sel.x, y: sel.y };
+    }
+    function bersih(v) { return String(v).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30); }
+    function kirimDekat() {
+      var w = wilayahku(), isi = { h: letak(), c: bagi('dekat') };
+      if (w.x === undefined) sel = null;
+      if (wil !== w.n) {
+        var lama = wil;
+        wil = w.n;
+        dengarWilayah(w);
+        tulis(wil, isi);
+        if (lama) {
+          tulis('lobby', { h: isi.h, c: bagi('lobby') });
+          tutupLama.push(lama);
+          setTimeout(function () { var q = tutupLama.shift(); if (q && q !== wil && !closed) hapus(q); }, 500);
+        }
+      } else tulis(wil, isi);
+    }
+    function kirim() {
+      if (closed) return;
+      if (!mulai) {
+        mulai = true;
+        tulis('profil', { h: '', c: bagi('profil') });
+        tulis('kabar', { h: '', c: bagi('kabar') });
+        kirimDekat();
+        tulis('lobby', { h: letak(), c: bagi('lobby') });
+        var t = Date.now();
+        terakhir = { dekat: t, lobi: t, jauh: t, kabar: t, profil: t };
+        return;
+      }
+      antre('dekat', jedaDekat(), kirimDekat);
+      antre('kabar', 250, function () { tulis('kabar', { h: '', c: bagi('kabar') }); });
+      antre('profil', 1500, function () { tulis('profil', { h: '', c: bagi('profil') }); });
+      antre('lobi', 500, function () { tulis('lobby', { h: tulisan.lobby ? tulisan.lobby.h : letak(), c: bagi('lobby') }); });
+      antre('jauh', jedaJauh(), function () { tulis('lobby', { h: letak(), c: bagi('lobby') }); });
+    }
+    function tampilLagi() {
+      if (!mulai || closed) return;
+      arL = null;
+      tulis('profil', { h: '', c: bagi('profil') }, true);
+      tulis('kabar', { h: '', c: bagi('kabar') }, true);
+      if (wil) tulis(wil, { h: letak(), c: bagi('dekat') }, true);
+      tulis('lobby', { h: letak(), c: bagi('lobby') }, true);
+    }
+    rtdb.ref('.info/connected').on('value', function (s) { if (s.val() === true) tampilLagi(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) tampilLagi(); });
+
+    // ----- membaca -----
+    function buka(node) {
+      var o = {};
+      if (node && typeof node.c === 'string') { try { o = JSON.parse(node.c) || {}; } catch (e) { o = {}; } }
+      return { u: node && node.u, h: node && typeof node.h === 'string' ? node.h : '', c: node && node.c, o: o };
+    }
+    function pasang(ch, jenis) {
+      var ref = root.child(ch);
+      function isi(s) {
+        var pid = s.key, node = s.val();
+        if (pid === peerId || !node || typeof node !== 'object') return;
+        var q = orang[pid] || (orang[pid] = {}), lama;
+        if (jenis === 'dekat') {
+          if (!q.dekat) q.dekat = {};
+          lama = q.dekat[ch];
+          q.dekat[ch] = lama && lama.c === node.c ? { u: node.u, h: node.h || '', c: node.c, o: lama.o } : buka(node);
+          q.dekat[ch].urut = ++urut;
+        } else {
+          lama = q[jenis];
+          q[jenis] = lama && lama.c === node.c ? { u: node.u, h: node.h || '', c: node.c, o: lama.o } : buka(node);
+        }
+        tandai(pid);
+      }
+      function buang(s) {
+        var pid = s.key, q = orang[pid];
+        if (!q) return;
+        if (jenis === 'dekat') {
+          if (q.dekat) { delete q.dekat[ch]; if (!Object.keys(q.dekat).length) delete q.dekat; }
+        } else delete q[jenis];
+        if (!q.lobby && !q.profil && !q.kabar && !q.dekat) delete orang[pid];
+        tandai(pid);
+      }
+      ref.on('child_added', isi, putus); ref.on('child_changed', isi, putus); ref.on('child_removed', buang, putus);
+      return function () {
+        ref.off('child_added', isi); ref.off('child_changed', isi); ref.off('child_removed', buang);
+        if (jenis === 'dekat') for (var pid in orang) { var q = orang[pid]; if (q.dekat && q.dekat[ch]) { delete q.dekat[ch]; if (!Object.keys(q.dekat).length) delete q.dekat; tandai(pid); } }
+      };
+    }
+    function putus(e) {
+      if (closed) return;
+      var list = subs.slice(); subs = [];
+      lepasSemua();
+      list.forEach(function (sub) { if (sub.onClose) { try { sub.onClose(dbErr(e)); } catch (x) { console.error(x); } } });
+    }
+    function dengarWilayah(w) {
+      var mau = {}, k, a, b;
+      if (w.x === undefined) mau[w.n] = 1;
+      else for (a = -1; a <= 1; a++) for (b = -1; b <= 1; b++) if (w.x + a >= 0 && w.y + b >= 0 && w.x + a < 9 && w.y + b < 4) mau['o_' + (w.x + a) + '_' + (w.y + b)] = 1;
+      for (k in mau) if (!pantau[k] && subs.length) pantau[k] = pasang(k, 'dekat');
+      for (k in pantau) if (!mau[k] && k !== 'lobby' && k !== 'profil' && k !== 'kabar') { pantau[k](); delete pantau[k]; }
+    }
+    function lepasSemua() { for (var k in pantau) { try { pantau[k](); } catch (e) { /* abaikan */ } } pantau = {}; }
+    function dengar() {
+      if (pantau.lobby || closed) return;
+      pantau.profil = pasang('profil', 'profil');
+      pantau.kabar = pasang('kabar', 'kabar');
+      if (mulai) dengarWilayah(wilayahku());
+      pantau.lobby = pasang('lobby', 'lobby');
+    }
+    function tandai(pid) {
+      kotor[pid] = 1;
+      if (!emitT) emitT = setTimeout(emit, Math.max(0, (hitung > 40 ? 120 : hitung > 12 ? 70 : 30) - (Date.now() - emitL)));
+    }
+    function gabung(q) {
+      var out = {}, k, i, d = null, L = [q.profil && q.profil.o, q.kabar && q.kabar.o, q.lobby.o], h = q.lobby.h;
+      if (q.dekat) for (k in q.dekat) if (!d || q.dekat[k].urut > d.urut) d = q.dekat[k];
+      if (d) { L.push(d.o); if (d.h) h = d.h; }
+      for (i = 0; i < L.length; i++) if (L[i]) for (k in L[i]) out[k] = L[i][k];
+      if (h) { var a = h.split('|'); out.x = +a[0]; out.y = +a[1]; out.d = +a[2]; out.mv = d ? +a[3] : 0; if (a.length > 5) { out.sx = +a[4]; out.sy = +a[5]; } }
+      return out;
+    }
+    function siap(q) { return !!(q.lobby && ((q.profil && q.kabar) || q.lobby.o.lk)); } // pemain dengan halaman lama menaruh semuanya di lobi
+    function emit() {
+      emitT = null; emitL = Date.now();
+      var peers = [], seen = {}, n = 0, pid, semua = emitL - penuhT > 2000, joined = [], left = [], updated = [];
+      if (semua) penuhT = emitL;
+      for (pid in orang) {
+        var q = orang[pid];
+        if (!siap(q)) continue;
+        n++; seen[pid] = 1;
+        var ubah = semua || kotor[pid] || !prev[pid] || !q.jadi;
+        if (ubah) q.jadi = { peer: pid, by: q.lobby.u || null, isMe: q.lobby.u === uid, sameTab: false, kind: 'viewer', guest: false, presence: gabung(q) };
+        q.jadi.sama = !ubah;
+        peers.push(q.jadi);
+        if (!prev[pid]) joined.push(q.jadi); else if (ubah) updated.push(q.jadi);
+      }
+      for (pid in prev) if (!seen[pid]) left.push({ peer: pid });
+      prev = seen; hitung = n; kotor = {};
+      var diri = {}, k;
+      for (k in presence) diri[k] = presence[k];
+      peers.push({ peer: peerId, by: uid, isMe: true, sameTab: true, kind: 'viewer', guest: false, presence: diri });
+      var ch = { peers: peers, joined: joined, left: left, updated: updated };
+      for (var i = 0; i < subs.length; i++) { try { subs[i].fn(ch); } catch (e) { console.error(e); } }
+    }
+
+    return {
+      presence: function (patch) {
+        if (closed) return Promise.resolve();
+        if (patch && typeof patch === 'object') for (var k in patch) presence[k] = patch[k];
+        kirim();
+        return Promise.resolve();
+      },
+      onPeers: function (fn, onClose) {
+        var sub = { fn: fn, onClose: onClose };
+        subs.push(sub);
+        dengar();
+        if (!emitT) emitT = setTimeout(emit, 30);
+        return function () { subs = subs.filter(function (x) { return x !== sub; }); };
+      },
+      leave: function () {
+        closed = true;
+        for (var k in jadwal) if (jadwal[k]) clearTimeout(jadwal[k]);
+        if (emitT) clearTimeout(emitT);
+        lepasSemua(); subs = [];
+        return Promise.all(Object.keys(tulisan).map(hapus)).then(function () {});
+      },
+      hapusCepat: function () { for (var ch in tulisan) { try { simpul(ch).remove(); } catch (e) { /* abaikan */ } } }
+    };
+  }
+
   function makeRoom(uid) {
     var peerId = rid(16);
-    var lobby = makeChannel(uid, 'lobby', peerId);
+    var lobi = makeLobi(uid, peerId);
     var room = {
-      presence: lobby.presence,
-      onPeers: lobby.onPeers,
-      leave: lobby.leave,
+      presence: lobi.presence,
+      onPeers: lobi.onPeers,
+      leave: lobi.leave,
       join: function (name) {
         var safe = String(name || 'x').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
         return Promise.resolve(makeChannel(uid, safe, peerId));
       }
     };
-    window.addEventListener('pagehide', function () {
-      try { rtdb.ref(ROOT + '/rooms/lobby/' + peerId).remove(); } catch (e) { /* abaikan */ }
-    });
+    window.addEventListener('pagehide', lobi.hapusCepat);
     return room;
   }
 
