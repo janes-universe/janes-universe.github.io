@@ -28755,6 +28755,15 @@ const kabar=()=>{if(!started){setTimeout(kabar,4000);return}setTimeout(function 
 })()}catch(e){console.error('desa46h',e)}
 
 /* <<< desa46 */
+/* >>> hp47 */
+/* ===== hp47: jendela yang dibuka dari HP punya tombol untuk kembali ke HP ===== */
+try{(()=>{
+const HP=HP10.HP,U=UI11;let tanda=null,asal=null;const LGS=['lemari','photobox'];
+{const t0=HP10.toggle;HP10.toggle=v=>{const a=HP.open?HP.app:null;t0(v);if(a&&!HP.open){tanda={a,t:performance.now()};if(LGS.includes(a))HP.app='home'}}}
+{const c0=U.close;U.close=function(diam){if(!diam)asal=null;return c0.apply(this,arguments)}}
+{const o0=U.open;U.open=function(judul,o){const ada=!!document.getElementById('ui11'),n=performance.now();if(tanda&&n-tanda.t<250)asal=tanda.a;else if(!ada)asal=null;tanda=null;const P=o0.apply(this,arguments);try{const d=document.getElementById('ui11');if(asal&&d&&d.firstChild&&d.firstChild.lastChild&&!(o&&o.noClose)){const ke=asal,b=U.btn('Kembali ke HP',()=>{U.close();HP.app=LGS.includes(ke)?'home':ke;HP10.toggle(true)},0,'padding:4px 8px;font-size:12px;margin-left:auto');b.id='kehp47';d.firstChild.insertBefore(b,d.firstChild.lastChild)}}catch(e){console.warn('hp47',e)}return P}}
+})()}catch(e){console.error('hp47',e)}
+/* <<< hp47 */
 chanUI();renderQ();renderPlayers();renderInv();updClock();requestAnimationFrame(loop);
 }
 </script>
