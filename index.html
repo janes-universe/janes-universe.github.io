@@ -2,7 +2,40 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- >>> layar48 -->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{touch-action:pan-x pan-y}
+:where(*){touch-action:pan-x pan-y}
+html.zum48,html.zum48 *{touch-action:auto!important}
+@media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),textarea,select{font-size:max(16px,1em)!important}
+header,#cv,#mini,#hud,#hot,#pad,#abtn,#tbtns,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+</style>
+<script>
+/* layar48: layar HP tidak membesar sendiri, dan kalau terlanjur besar kembali sendiri */
+(function(){var D=document,W=window,R=D.documentElement,V=W.visualViewport,M=D.querySelector('meta[name=viewport]'),A=M.content,jari=0,tm=0,ke=0;
+var sentuh=function(){return !!(W.matchMedia&&matchMedia('(pointer:coarse)').matches)||'ontouchstart' in W&&navigator.maxTouchPoints>0};
+var besar=function(){return !!V&&V.scale>1.02};
+var N={passive:false,capture:true};
+/* cubitan ditolak saat ukuran wajar; saat terlanjur besar dibiarkan supaya bisa dikecilkan dengan dua jari */
+['gesturestart','gesturechange'].forEach(function(k){W.addEventListener(k,function(e){if(besar())e.stopImmediatePropagation();else e.preventDefault()},N)});
+D.addEventListener('touchmove',function(e){if(e.touches.length>1&&!besar()&&e.cancelable)e.preventDefault()},N);
+D.addEventListener('dblclick',function(e){if(sentuh()&&!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()},N);
+var hitung=function(e){jari=e.touches.length;if(!jari)nanti(120)};
+D.addEventListener('touchstart',function(e){jari=e.touches.length},{passive:true,capture:true});D.addEventListener('touchend',hitung,{passive:true,capture:true});D.addEventListener('touchcancel',hitung,{passive:true,capture:true});
+function rapikan(){R.classList.remove('zum48');ke=0;W.scrollTo(0,0);try{if(W.LYR24)LYR24.atur()}catch(_){}W.dispatchEvent(new Event('resize'))}
+function pulih(){if(!sentuh())return;if(!besar()){if(R.classList.contains('zum48'))rapikan();return}
+ R.classList.add('zum48');if(jari)return;
+ /* memasang ulang aturan ukuran memaksa browser kembali ke 1x */
+ M.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale='+(ke%2?'1.001':'1.0001')+',viewport-fit=cover';
+ setTimeout(function(){M.content=A;W.scrollTo(0,0);if(besar()){if(++ke<8)nanti(300+ke*200)}else rapikan()},80)}
+function nanti(ms){clearTimeout(tm);tm=setTimeout(pulih,ms)}
+if(V)V.addEventListener('resize',function(){nanti(180)});
+['orientationchange','pageshow'].forEach(function(k){W.addEventListener(k,function(){ke=0;nanti(300)})});D.addEventListener('focusout',function(){ke=0;nanti(350)},true);
+W.LAYAR48={besar:besar,pulih:pulih}})();
+</script>
+<!-- <<< layar48 -->
 <title>Jane's Universe</title>
 <meta name="claude:search" content="Game pixel online 2D tempat teman-teman berkumpul, berjalan-jalan, dan mengobrol di sebuah kampung bergaya retro 16-bit. Pemain membuat karakter cowok atau cewek dengan banyak pilihan pakaian dan aksesori, membawa hewan peliharaan kucing atau ayam, lalu menjelajah alun-alun, kafe, ruang rapat khusus, perpustakaan, danau, sungai dengan jembatan batu, perumahan dan sumur, pasar, lapangan bola, kebun, panggung, dan pos ronda. Ada inventory dan hotbar, mancing sendiri dengan ikan langka dan ukuran berbeda yang bisa dijual, siklus siang dan malam dengan lampu jalan, memberi hadiah barang ke teman online, peta mini dengan posisi teman, duduk bareng sambil ngobrol, dan misi dari warga. Ada juga peta Gunung Piksel yang dicapai dengan kereta, dengan jalur pendakian, pos camping, danau, dan puncak berbendera. Mirip ruang virtual seperti Gather atau game RPG pixel art santai. Versi terbaru menambah rumah sendiri yang bisa dibeli dan dihias perabot dengan ruangan dalam terpisah tempat teman bisa bertamu, memasak ikan dan sayur di kompor atau api unggun, lomba balap karung dan petak umpet bersama teman online, hujan sesekali, musik latar dan suara langkah, serta tombol sentuh yang lebih lengkap untuk HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
