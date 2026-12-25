@@ -28,11 +28,21 @@
   var ROOT = 'kp';
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 
+  // akun56: karakter tamu memakai aplikasi Firebase bawaan, akun yang masuk di perangkat ini memakai aplikasi 'akun'.
+  // Jadi sesi tamu tidak hilang waktu orang masuk ke akunnya, dan kembali lagi waktu ia keluar.
+  var KA = 'janes56.akun', AKUN = null;
+  try { AKUN = JSON.parse(localStorage.getItem(KA) || 'null'); } catch (e) { /* abaikan */ }
+  if (!AKUN || typeof AKUN.uid !== 'string') AKUN = null;
+  function appAkun() {
+    for (var i = 0; i < firebase.apps.length; i++) if (firebase.apps[i].name === 'akun') return firebase.apps[i];
+    return firebase.initializeApp(CFG, 'akun');
+  }
   function mulaiSdk() {
     if (rtdb) return;
-    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CFG);
-    auth = firebase.auth();
-    rtdb = firebase.database();
+    if (!firebase.apps || !firebase.apps.some(function (x) { return x.name !== 'akun'; })) firebase.initializeApp(CFG);
+    var app = AKUN && AKUN.app === 'akun' ? appAkun() : null;
+    auth = app ? app.auth() : firebase.auth();
+    rtdb = app ? app.database() : firebase.database();
   }
   function lengkap() { return typeof firebase !== 'undefined' && typeof firebase.auth === 'function' && typeof firebase.database === 'function'; }
   function muatSkrip(nama) {
@@ -76,8 +86,20 @@
       uidPromise = new Promise(function (resolve, reject) {
         var done = false;
         siapkanSdk().then(function () {
-          var lepas = auth.onAuthStateChanged(function (u) { if (u && !done) { done = true; resolve(u.uid); if (typeof lepas === 'function') lepas(); } });
-          return auth.signInAnonymously();
+          var tanya = false;
+          return new Promise(function (ok, no) {
+            var lepas = auth.onAuthStateChanged(function (u) {
+              if (done) return;
+              if (AKUN) {
+                // sudah punya akun: jangan pernah diam-diam jadi tamu baru, nanti rumahnya dianggap milik orang lain
+                if (u && u.uid === AKUN.uid) beres(u); else { var e = new Error('akun'); e.code = 'akun/keluar'; no(e); }
+                return;
+              }
+              if (u) { beres(u); return; }
+              if (!tanya) { tanya = true; auth.signInAnonymously().catch(no); }
+            }, no);
+            function beres(u) { done = true; resolve(u.uid); ok(); setTimeout(function () { if (typeof lepas === 'function') lepas(); }, 0); }
+          });
         }).catch(function (e) { if (!done) { done = true; uidPromise = null; reject(e); } });
       });
     }
@@ -582,12 +604,57 @@
     return room;
   }
 
+  // ---------- akun (daftar dan masuk, tidak wajib) ----------
+  // Kata sandi hanya lewat ke Firebase Authentication; tidak pernah dicatat atau disimpan di sini.
+  var gerbang = null, buka = true; // selama belum dibuka, game belum boleh membaca atau menulis rumah dan teman
+  function rumahAkun(app, uid) { return (app ? app.database() : rtdb).ref(ROOT + '/akun/' + uid); }
+  var akun = {
+    kunci: KA,
+    catatan: function () { return AKUN; },
+    pasang: function (a) { AKUN = a; },
+    tahan: function (p) { gerbang = p; buka = false; p.then(function () { buka = true; }); },
+    uid: getUid,
+    pengguna: function () { return auth && auth.currentUser; },
+    ref: function (uid) { return rumahAkun(null, uid); },
+    waktu: function () { return firebase.database.ServerValue.TIMESTAMP; },
+    dok: function (jalur) { return rtdb.ref(ROOT + '/db/' + jalur); },
+    // daftar: karakter tamu yang sekarang dipasangi email, jadi id, rumah, dan temannya tetap
+    daftar: function (email, sandi) {
+      return withTimeout(getUid(), 15000).then(function () {
+        var u = auth.currentUser;
+        if (!u) { var e = new Error('luring'); e.code = 'auth/network-request-failed'; throw e; }
+        return withTimeout(u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(email, sandi)), 20000);
+      }).then(function () { return auth.currentUser.uid; });
+    },
+    // masuk: dibuka di aplikasi kedua dulu, supaya karakter tamu di perangkat ini belum tersentuh sebelum orangnya memilih
+    masuk: function (email, sandi) {
+      return withTimeout(siapkanSdk().then(function () {
+        return appAkun().auth().signInWithEmailAndPassword(email, sandi);
+      }), 20000).then(function (r) {
+        var app = appAkun(), uid = r.user.uid;
+        return {
+          uid: uid, email: r.user.email,
+          ref: function () { return rumahAkun(app, uid); },
+          dok: function (jalur) { return app.database().ref(ROOT + '/db/' + jalur); },
+          batal: function () { return app.auth().signOut().catch(function () {}); }
+        };
+      });
+    },
+    lupa: function (email) { return withTimeout(siapkanSdk().then(function () { return firebase.auth().sendPasswordResetEmail(email); }), 20000); },
+    keluar: function () { return auth ? auth.signOut().catch(function () {}) : Promise.resolve(); },
+    keluarTamu: function () { return firebase.auth().signOut().catch(function () {}); }
+  };
+
   // ---------- pintu masuk ----------
   // Yang gagal tidak disimpan, jadi game boleh memanggil use() lagi untuk mencoba menyambung ulang.
   var cache = {};
   var alasan = '';
   window.claude = {
     online: {
+      akun: akun,
+      // dipakai bagian game yang membaca Firebase langsung (dunia bersama misi misteri, IG dan TikTok)
+      basis: function () { return buka && auth && auth.currentUser && rtdb ? rtdb : null; },
+      idku: function () { return auth.currentUser.uid; },
       alasan: function () { return alasan; },
       // memberi tahu game saat sambungan ke server hidup (true) atau putus (false)
       pantau: function (fn) { if (rtdb) rtdb.ref('.info/connected').on('value', function (s) { fn(s.val() === true); }); }
@@ -599,6 +666,7 @@
         try {
           var uid = await withTimeout(getUid(), 20000);
           alasan = '';
+          if (gerbang) await gerbang;
           if (name === 'user') return makeUser(uid);
           if (name === 'db') return makeDb(uid);
           return makeRoom(uid);

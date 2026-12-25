@@ -72,7 +72,7 @@ bersih()})();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="net-shim.js?v=31"></script>
+<script src="net-shim.js?v=56"></script>
 </head>
 <body>
 <div id="app">
@@ -328,7 +328,7 @@ S.hats=Array.isArray(S.hats)?[...new Set(S.hats.map(v=>v|0).filter(v=>v>=1&&v<=9
 if(!S.rek||typeof S.rek!=='object'||Array.isArray(S.rek))S.rek={};S.sel=Math.max(0,Math.min(7,S.sel|0));
 if(!S.farm||typeof S.farm!=='object'||Array.isArray(S.farm))S.farm={};
 {const om=S.mw|0||66;if(om!==MW){const F={};for(const k of Object.keys(S.farm)){const i=+k;F[(i/om|0)*MW+i%om]=S.farm[k]}S.farm=F}S.mw=MW}if(typeof S.en!=='number')S.en=100;
-const save=()=>{if(typeof S.lk==='number'&&S.koin>S.lk){wkRoll();S.wkK=(S.wkK||0)+S.koin-S.lk}S.lk=S.koin;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.TUTUP56)return;if(typeof S.lk==='number'&&S.koin>S.lk){wkRoll();S.wkK=(S.wkK||0)+S.koin-S.lk}S.lk=S.koin;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(window.AK56)AK56.ubah()};
 
 /* ---------- palet ---------- */
 const SK=['#f6d3b3','#e2ad86','#c4875a','#8a5536'];
@@ -3758,7 +3758,7 @@ function fishRecord(f,cm){wkRoll();if(!S.wkF||cm>S.wkF.cm){S.wkF={f,cm};save();s
 /* ---------- penyimpanan bersama (db) ---------- */
 let DB=null,ME_ID=null,dbRO=false,slotsReady=false,notesReady=false,scoresReady=false,dbQ=Promise.resolve(),claiming=false,busyBuy=false,homeT=0,scoreT=0,scoreK='',lastScoreW=0,notesSeen=false;
 const SLOT={},NOTES=new Map(),SCORES=new Map();
-const dbw=fn=>{dbQ=dbQ.then(fn).catch(e=>{if(e&&e.code==='invalid_argument')dbRO=true});return dbQ};
+const dbw=fn=>{dbQ=dbQ.then(()=>window.AK56&&AK56.tahan?AK56.tunggu():0).then(fn).catch(e=>{if(e&&e.code==='invalid_argument')dbRO=true});return dbQ};
 const vId=v=>typeof v==='string'&&v.length>0&&v.length<=128?v:null;
 const vPid=v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v)?v:null;
 function vSlot(d){if(!d||typeof d!=='object')return null;const o=vId(d.o);if(!o)return {o:null};return {o,q:vId(d.q),p:vPid(d.p),n:clean(d.n,14)||'Warga',f:d.v===10?vFurn(d.f):(()=>{try{if(d.v===9)return RUMAH9.mig9(vFurn(d.f),clampN(d.l|0,0,2)).out;return RUMAH9.migList(d.v===7?vFurn(d.f):migF(vFurn(d.f)),clampN(d.l|0,0,2)).out}catch(_){return []}})(),l:clampN(d.l|0,0,2),hd:window.RUMAH25?RUMAH25.vHd(d.hd):d.hd,ht:window.RUMAH25?RUMAH25.vHt(d.ht):d.ht,y:vYard(d.v>=9?d.y:RUMAH9.yardOld(d.y)),ts:typeof d.ts==='number'?d.ts:0}}
@@ -3779,7 +3779,7 @@ function syncHome(){if(!DB||dbRO||S.home<0)return;clearTimeout(homeT);homeT=setT
 function hargaRumah(i){return HOUSES[i]&&HOUSES[i].kota?KOTA_PRICE:HOME_PRICE}
 function loseHome(nm){const hi=S.home;for(const [k] of S.furn)S.fst[k]=Math.min(99,(S.fst[k]||0)+1);S.furn=[];S.home=-1;S.koin+=hargaRumah(hi);save();renderQ();pushPresence(true);
  if(me.room&&me.room.own&&me.room.hi===hi)leaveRoom();toast(`Rumah yang kamu beli ternyata sudah dimiliki ${nm} lebih dulu. ${hargaRumah(hi)} koinmu dikembalikan, perabotnya disimpan.`)}
-function reconcile(){if(!slotsReady||claiming||busyBuy||window.WIL43&&WIL43.sibuk)return;const mine=Object.keys(SLOT).map(Number).filter(i=>SLOT[i].o===ME_ID);
+function reconcile(){if(window.TUTUP56||window.AK56&&AK56.tahan)return;if(!slotsReady||claiming||busyBuy||window.WIL43&&WIL43.sibuk)return;const mine=Object.keys(SLOT).map(Number).filter(i=>SLOT[i].o===ME_ID);
  if(S.home>=0){const d=SLOT[S.home];if(d&&d.o!==ME_ID){if(S.idL&&d.o===S.idL)return;loseHome(d.n);return}
   if(!d&&!dbRO){claiming=true;claimSlot(S.home).then(r=>{claiming=false;if(r==='taken'){const x=SLOT[S.home];loseHome(x?x.n:'warga lain')}})}
   else if(d){const sb=slotBody();if(d.n!==sb.n||d.l!==S.hlv||JSON.stringify(d.f)!==JSON.stringify(S.furn)||JSON.stringify([d.hd,d.ht])!==JSON.stringify([sb.hd,sb.ht]))syncHome()}
@@ -4512,6 +4512,7 @@ const bisaUlang=()=>!!(window.claude&&window.claude.online);
 function sebabSolo(){if(!bisaUlang())return location.protocol==='file:'?'Ini file untuk dicek, bukan game online, jadi selalu bermain sendiri. Untuk main bareng, buka janes-universe.github.io.':'Di halaman ini main bareng belum tersedia, jadi kamu bermain sendiri.';
  if(navigator.onLine===false)return 'Perangkatmu sedang tidak tersambung ke internet.';const a=window.claude.online.alasan();
  if(/sdk/.test(a))return 'Bagian untuk main bareng tidak bisa dimuat. Biasanya karena pemblokir iklan, VPN, atau jaringan yang membatasi. Coba matikan pemblokirnya untuk game ini, atau pakai internet lain.';
+ if(/akun/.test(a))return 'Sesi akunmu di perangkat ini sudah berakhir. Masuk lagi lewat HP, aplikasi Akun.';
  if(/timeout|network/.test(a))return 'Server main bareng tidak menjawab. Biasanya karena internet lambat, VPN, atau jaringan yang membatasi. Coba pakai internet lain.';
  if(/storage|cookie/.test(a))return 'Browser ini tidak mengizinkan penyimpanan situs. Izinkan cookie untuk game ini, atau pakai jendela biasa, bukan penyamaran.';
  return 'Server main bareng menolak sambungan ini.'}
@@ -17059,7 +17060,7 @@ const jarakT=(x,y)=>Math.hypot(x-me.x,y-me.y)/T;/* petak */
 const bioOf=x=>x>=180*T?'gunung':x>=100*T?'kota':'desa';
 const sv=()=>{if(!S.ponsel||typeof S.ponsel!=='object')S.ponsel={c:{},log:[]};if(!S.ponsel.c)S.ponsel.c={};if(!S.ponsel.log)S.ponsel.log=[];return S.ponsel};
 /* ---------- ikon piksel ---------- */
-const IK={ig51:['#ff8a6c','#ffffff'],tt51:['#2a1c4c','#ffd84a'],desa46:['#2c6a5c','#a8d8c8'],misi45:['#4c3c74','#b0a4d8'],kamera:['#3a3a48','#9fd4f5'],galeri:['#ef6a5a','#ffd84a'],peta:['#3aa35a','#ffffff'],ojek:['#2fae5a','#1a1a22'],pesan:['#3d8bd4','#ffffff'],telepon:['#3aa35a','#ffffff'],bank:['#2f7a72','#d8b45a'],keluarga:['#ff9ab8','#ffffff'],usaha:['#e8a23a','#fffbea'],suara:['#c0392b','#ffffff'],prestasi:['#ffcf4a','#6a4a10'],panduan:['#3d8bd4','#ffffff'],lemari:['#9a5ad4','#ffffff'],arena:['#e8583c','#ffffff'],game39:['#ff6cb8','#ffffff'],saran39:['#3cb898','#ffffff'],kerja40:['#d89a2c','#ffffff'],rumah43:['#3c9a5c','#ffffff']};
+const IK={akun56:['#5f8246','#fffbea'],ig51:['#ff8a6c','#ffffff'],tt51:['#2a1c4c','#ffd84a'],desa46:['#2c6a5c','#a8d8c8'],misi45:['#4c3c74','#b0a4d8'],kamera:['#3a3a48','#9fd4f5'],galeri:['#ef6a5a','#ffd84a'],peta:['#3aa35a','#ffffff'],ojek:['#2fae5a','#1a1a22'],pesan:['#3d8bd4','#ffffff'],telepon:['#3aa35a','#ffffff'],bank:['#2f7a72','#d8b45a'],keluarga:['#ff9ab8','#ffffff'],usaha:['#e8a23a','#fffbea'],suara:['#c0392b','#ffffff'],prestasi:['#ffcf4a','#6a4a10'],panduan:['#3d8bd4','#ffffff'],lemari:['#9a5ad4','#ffffff'],arena:['#e8583c','#ffffff'],game39:['#ff6cb8','#ffffff'],saran39:['#3cb898','#ffffff'],kerja40:['#d89a2c','#ffffff'],rumah43:['#3c9a5c','#ffffff']};
 function ikon(k){const cv=document.createElement('canvas');cv.width=16;cv.height=16;const c=cv.getContext('2d'),r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};const [a,b]=IK[k];r(0,0,16,16,a);r(0,0,16,2,'rgba(255,255,255,.25)');
  if(k==='kamera'){r(3,5,10,7,'#1a1a22');r(6,3,4,2,'#1a1a22');r(6,6,4,4,b);r(7,7,2,2,'#ffffff');r(11,6,1,1,'#ffd84a')}
  else if(k==='galeri'){r(3,3,10,10,'#ffffff');r(4,4,8,8,'#8ad0f0');r(4,9,8,3,'#3aa35a');r(9,5,2,2,b)}
@@ -17069,6 +17070,7 @@ function ikon(k){const cv=document.createElement('canvas');cv.width=16;cv.height
  else if(k==='telepon'){r(4,3,3,4,b);r(4,7,2,3,b);r(5,10,3,3,b);r(8,11,4,2,b)}
  else if(k==='misi45'){r(4,3,8,11,b);r(6,1,4,2,b);r(7,5,2,4,'#ffd84a');r(6,10,4,2,'#ffd84a')}else if(k==='desa46'){r(2,11,14,3,b);r(4,6,10,5,b);r(6,3,6,3,b);r(1,8,16,2,'#e8f4f8');r(3,12,12,1,'#e8f4f8');r(8,4,2,3,'#ffd84a')}else if(k==='rumah43'){for(let i=0;i<6;i++)r(7-i,2+i,2+i*2,1,b);r(3,8,10,6,b);r(7,10,2,4,'#1c6a3c');r(4,9,2,2,'#1c6a3c');r(10,9,2,2,'#1c6a3c')}
  else if(k==='kerja40'){r(2,5,12,9,b);r(5,3,6,1,b);r(5,3,1,2,b);r(10,3,1,2,b);r(2,9,12,1,'#8a5c10');r(7,8,2,3,'#8a5c10')}
+ else if(k==='akun56'){r(6,3,4,5,b);r(5,4,6,3,b);r(3,10,10,4,b);r(4,9,8,1,b);r(11,2,4,4,'#ffd84a');r(12,3,2,2,'#5f8246')}
  else if(k==='saran39'){r(2,3,12,8,b);r(4,11,3,2,b);r(4,13,1,1,b);r(4,5,8,1,'#2c8c70');r(4,7,8,1,'#2c8c70');r(4,9,5,1,'#2c8c70')}
  else if(k==='game39'){r(2,6,12,6,b);r(3,5,10,1,b);r(1,8,2,4,b);r(13,8,2,4,b);r(4,8,3,1,'#a02870');r(5,7,1,3,'#a02870');r(10,7,1,1,'#ffd84a');r(11,9,1,1,'#4ce08c')}
  else if(k==='arena'){r(7,2,2,4,b);r(7,10,2,4,b);r(2,7,4,2,b);r(10,7,4,2,b);r(5,4,6,1,b);r(5,11,6,1,b);r(4,5,1,6,b);r(11,5,1,6,b);r(7,7,2,2,'#ffd84a')}
@@ -17107,9 +17109,9 @@ function render(){if(!HP.body)return;statusBar();const a=HP.app;if(window.HP11&&
  if(a==='home')return home();if(a==='kamera')return kamera();if(a==='galeri')return galeri();if(a==='foto')return fotoBesar(HP.arg);if(a==='peta')return peta();if(a==='driver')return driver();if(a==='ojek')return ojek();if(a==='ojekOK')return ojekOK(HP.arg);
  if(a==='pesan')return pesan();if(a==='chat')return chat(HP.arg);if(a==='telepon')return telepon();if(a==='masuk')return masuk();if(a==='call')return callUI();if(a==='bank')return bank()}
 /* ---------- beranda ---------- */
-const APPS=[['kamera','Kamera'],['galeri','Galeri'],['ig51','IG'],['tt51','TikTok'],['peta','Peta'],['ojek','Ojek'],['pesan','Pesan'],['telepon','Telepon'],['bank','Bank'],['keluarga','Keluarga'],['usaha','Usahaku'],['suara','Suara'],['prestasi','Prestasi'],['panduan','Panduan'],['lemari','Lemari'],['arena','Arena'],['game39','Game'],['saran39','Saran'],['kerja40','Kerja'],['rumah43','Rumah'],['misi45','Misteri'],['desa46','Halimun']];
+const APPS=[['kamera','Kamera'],['galeri','Galeri'],['ig51','IG'],['tt51','TikTok'],['peta','Peta'],['ojek','Ojek'],['pesan','Pesan'],['telepon','Telepon'],['bank','Bank'],['keluarga','Keluarga'],['usaha','Usahaku'],['suara','Suara'],['prestasi','Prestasi'],['panduan','Panduan'],['lemari','Lemari'],['arena','Arena'],['game39','Game'],['saran39','Saran'],['kerja40','Kerja'],['rumah43','Rumah'],['misi45','Misteri'],['desa46','Halimun'],['akun56','Akun']];
 function home(){if(S.ojol&&!APPS.some(a=>a[0]==='driver'))APPS.push(['driver','Driver']);const k=S.bk||{b:0};h(`<div class="cd" style="text-align:center"><div style="font-size:30px;font-weight:700">${jam()}</div><small>${esc(S.name)} · ${raining()?'hujan':'cerah'}${HP.nav?` · menuju ${esc(HP.nav.n)}`:''}</small></div><div class="gr"></div><div class="cd"><small>Tabungan ${k.b} koin · Koin ${S.koin}${room?` · ${[...others.values()].filter(e=>!e.mine).length} teman online`:''}</small></div>`);
- const g=HP.body.querySelector('.gr');for(const [k,n] of APPS){const b=document.createElement('button');b.className='ap';b.dataset.app=k;b.appendChild(ikon(k==='driver'?'ojek':k));const s=document.createElement('span');s.textContent=n;b.appendChild(s);
+ const g=HP.body.querySelector('.gr');for(const [k,n] of APPS){if(k==='akun56'&&!(window.AK56&&AK56.ada()))continue;const b=document.createElement('button');b.className='ap';b.dataset.app=k;b.appendChild(ikon(k==='driver'?'ojek':k));const s=document.createElement('span');s.textContent=n;b.appendChild(s);
   if(k==='pesan'&&HP.unread){const d=document.createElement('span');d.className='bd';d.textContent=HP.unread;b.appendChild(d)}b.onclick=()=>buka(k);g.appendChild(b)}}
 /* ---------- kamera dan galeri ---------- */
 function camStop(){HP.camT=null;if(HP.stopRec)HP.stopRec()}
@@ -29539,8 +29541,8 @@ const e2=n=>C64[n>>6]+C64[n&63],d2=(s,i)=>D64[s[i]]*64+D64[s[i+1]],pet=k=>((k/N|
 const TUKAR=new Set(['kereta','kebun','ranjang','sarang','gerb','pemanen','siram','petiK','petiM','petiH','petiB','sumur']);/* hanya terlihat, isinya milik pembuatnya */
 const minggu=()=>Math.floor(Date.now()/6048e5);
 let uid='',kunci='',lgn=new Map(),kotor=new Map(),tR=0,tW=0,tP=0,mg=0,wk=-1,TMP=new Map(),HIL=new Map();
-const fb=()=>{try{return W.firebase&&W.firebase.apps&&W.firebase.apps.length&&W.firebase.auth().currentUser?W.firebase.database():null}catch(_){return null}};
-const siap=()=>{const d=fb();if(!d)return null;const u=W.firebase.auth().currentUser.uid;if(u!==uid){uid=u;let a=2166136261,b=5381;for(let i=0;i<u.length;i++){a=Math.imul(a^u.charCodeAt(i),16777619)>>>0;b=(Math.imul(b,33)+u.charCodeAt(i))>>>0}kunci=('m'+a.toString(36)+b.toString(36)+'000000000').slice(0,16).toLowerCase()}return d};
+const fb=()=>{try{return W.firebase&&W.firebase.apps&&W.firebase.apps.length&&W.claude.online.basis()}catch(_){return null}};
+const siap=()=>{const d=fb();if(!d)return null;const u=W.claude.online.idku();if(u!==uid){uid=u;let a=2166136261,b=5381;for(let i=0;i<u.length;i++){a=Math.imul(a^u.charCodeAt(i),16777619)>>>0;b=(Math.imul(b,33)+u.charCodeAt(i))>>>0}kunci=('m'+a.toString(36)+b.toString(36)+'000000000').slice(0,16).toLowerCase()}return d};
 const ruang=(c,m)=>`kp/rooms/m45w_${m===undefined?mg:m}_${wk}_${c}`;
 const aktif=()=>{const A=Q.A;return !!(A&&A.w!==2&&A.q.bersama!==0)};
 /* ---------- isi milik sendiri untuk satu petak ---------- */
@@ -32252,9 +32254,9 @@ SM.idOk=v=>typeof v==='string'&&/^[0-9a-z]{14}$/.test(v);
 const t36=t=>Math.max(0,Math.floor(t)).toString(36).padStart(8,'0').slice(-8),acak=n=>{let s='';while(s.length<n)s+=Math.random().toString(36).slice(2);return s.slice(0,n)};SM.idBaru=()=>t36(Date.now())+acak(6);SM.wk=id=>parseInt(id.slice(0,8),36);
 const hs=t=>{let a=2166136261;for(let i=0;i<t.length;i++)a=Math.imul(a^t.charCodeAt(i),16777619)>>>0;a^=a>>>15;a=Math.imul(a,2246822507)>>>0;return (a^a>>>13)>>>0};SM.hs=hs;
 /* ---------- sambungan ---------- */
-const fb=()=>{try{if(SM.uji)return SM.uji;return W.firebase&&W.firebase.apps&&W.firebase.apps.length&&W.firebase.auth().currentUser?W.firebase.database():null}catch(_){return null}};
+const fb=()=>{try{if(SM.uji)return SM.uji;return W.firebase&&W.firebase.apps&&W.firebase.apps.length&&W.claude.online.basis()}catch(_){return null}};
 const kunci=u=>{let a=2166136261,b=5381;for(let i=0;i<u.length;i++){a=Math.imul(a^u.charCodeAt(i),16777619)>>>0;b=(Math.imul(b,33)+u.charCodeAt(i))>>>0}return ('s'+a.toString(36)+b.toString(36)+'000000000').slice(0,16).toLowerCase()};
-let uid='',KU='';const db=()=>{const d=fb();if(!d)return null;const u=W.firebase.auth().currentUser.uid;if(u!==uid){uid=u;KU=kunci(u);const q=SM.sv();if(q.ku!==KU){q.ku=KU;save()}}return d};SM.db=db;SM.KU=()=>{db();return KU||SM.sv().ku||'sendiri00'};SM.online=()=>!!db();
+let uid='',KU='';const db=()=>{const d=fb();if(!d)return null;const u=W.claude.online.idku();if(u!==uid){uid=u;KU=kunci(u);const q=SM.sv();if(q.ku!==KU){q.ku=KU;save()}}return d};SM.db=db;SM.KU=()=>{db();return KU||SM.sv().ku||'sendiri00'};SM.online=()=>!!db();
 const jalur=(r,k)=>`kp/rooms/${r}${k?'/'+k:''}`,tulis=(r,k,c)=>{const d=db();return d?d.ref(jalur(r,k)).set({u:uid,h:'',c:typeof c==='string'?c:JSON.stringify(c)}):Promise.reject(new Error('luring'))},hapus=(r,k)=>{const d=db();return d?d.ref(jalur(r,k)).remove():Promise.reject(new Error('luring'))};
 const tunggu=(p,ms=9000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('lama')),ms))]);
 const ambil=async(r,k)=>{const d=db();if(!d)return null;const s=await tunggu(d.ref(jalur(r,k)).once('value'));return s.val()};
@@ -37602,6 +37604,207 @@ function kucK(c,x,y,k){g2.el(c,x,y,5,6,k);g2.lg(c,x,y-8,4.4,k);for(const s of [-
 F.kamera55x=()=>PS(40,56,g=>{const im=Z.g('kamera55');g.drawImage(im,0,-52)});
 })()}catch(e){console.error('l55n',e)}
 /* <<< luar55 */
+/* >>> akun56 */
+/* ===== putaran 56: akun. Karakter dan semua kemajuannya ikut pindah perangkat. Akun tidak wajib, dan cukup masuk sekali di tiap perangkat.
+   Karakter tamu yang mendaftar tetap memakai id Firebase yang sama, jadi rumah, pasangan, anak, dan temannya tetap.
+   Data akun ada di kp/akun/<id>: meta (nomor simpanan dan ringkasan), isi (simpanan), foto, cad (cadangan), aktif (perangkat yang sedang main). */
+try{(()=>{
+const W=window,D=document,ON=W.claude&&W.claude.online&&W.claude.online.akun;if(!ON)return;
+const KA=ON.kunci,KT='kampungPiksel.v1.tamu',KC='kampungPiksel.v1.cad56',KP='janes56.pesan',SESI=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+let sesiL='';try{sesiL=sessionStorage.getItem('janes56.sesi')||'';sessionStorage.setItem('janes56.sesi',SESI)}catch(_){}
+const Q=W.AK56={tahan:0},jeda=ms=>new Promise(r=>setTimeout(r,ms));
+const baca=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},pasang=(k,t)=>{try{localStorage.setItem(k,t);return localStorage.getItem(k)===t}catch(_){return false}},buang=k=>{try{localStorage.removeItem(k)}catch(_){}};
+const batas=(p,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(Object.assign(new Error('lama'),{code:'lama'})),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
+const ambil=(r,ms=12000)=>batas(r.once('value'),ms).then(s=>s.val());
+const ditolak=e=>/permission.denied/i.test(String(e&&(e.code||e.message)));
+const alat=()=>/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'HP Android':'komputer';
+/* ---------- keadaan ---------- */
+let A=ON.catatan(),dasar=A?A.r|0:0,ubahan=A?!!A.kotor:false,mt=A?A.mt|0:0,ver=0,siap=0,sinkron=0,habis=0,punya=0,sibuk=0,klaimJ=0,hidup=false,ada0=0,lastT=0,sigL='',aktR=null,aktH=null,terakhir=0,gagalT='';
+const setA=p=>{if(!A)return;Object.assign(A,p);const c=baca(KA);if(!c||c.uid!==A.uid)return;pasang(KA,JSON.stringify(Object.assign(c,p)))};
+const baruA=(uid,app)=>{A={uid,app,r:0,kotor:0,mt:0,tok:[],f:[]};ON.pasang(A);dasar=0;ubahan=false;mt=0;return pasang(KA,JSON.stringify(A))};
+const rf=()=>ON.ref(A.uid);
+let bukaG;ON.tahan(new Promise(r=>bukaG=r));
+Q.ada=()=>!!(A||siap);
+/* dipanggil dari save() */
+Q.ubah=()=>{if(!A||!started)return;ver++;if(!ubahan){ubahan=true;setA({kotor:1})}};
+let lepasT=null,tungguT=Promise.resolve();Q.tunggu=()=>tungguT;
+const tahan=()=>{if(Q.tahan)return;Q.tahan=1;tungguT=new Promise(r=>lepasT=r)},lepas=()=>{if(!Q.tahan)return;Q.tahan=0;if(lepasT)lepasT();lepasT=null;try{reconcile()}catch(_){}};
+const pesanNanti=t=>{try{sessionStorage.setItem(KP,t)}catch(_){}};
+const muatUlang=()=>{W.TUTUP56=1;location.reload()};
+/* ---------- isi simpanan: foto dipisah supaya kirimannya kecil ---------- */
+const HS56=new Map(),sidik=t=>{let k=HS56.get(t);if(k)return k;let a=2166136261,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}k=a.toString(36)+b.toString(36)+t.length.toString(36);k=k.padEnd(8,'0').slice(0,20);if(HS56.size>300)HS56.clear();HS56.set(t,k);return k};
+const pisah=(teks,foto)=>JSON.stringify(JSON.parse(teks),(k,v)=>{if(typeof v==='string'&&v.length>1500&&v.length<390000&&v.startsWith('data:image/')){const h=sidik(v);foto.set(h,v);return '§f:'+h}return v});
+const RX=/"§f:([a-z0-9]{6,20})"/g,rujuk=j=>[...new Set([...j.matchAll(RX)].map(m=>m[1]))];
+const satukan=(j,F)=>{const f=v=>{if(typeof v==='string'&&v.startsWith('§f:'))return F.get(v.slice(3))||'';if(Array.isArray(v))return v.filter(x=>!(typeof x==='string'&&x.startsWith('§f:')&&!F.get(x.slice(3)))).map(f);if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))o[k]=f(v[k]);return o}return v};return JSON.stringify(f(JSON.parse(j)))};
+async function ambilFoto(r,L){const F=new Map();await Promise.all(L.map(async h=>{const v=await ambil(r.child('foto/'+h),25000);if(typeof v==='string')F.set(h,v)}));return F}
+/* mengambil simpanan utuh dari akun */
+async function unduh(r,m){let isi=null;for(let i=0;i<3;i++){isi=await ambil(r.child('isi'),25000);if(isi&&isi.r===m.r)break;const m2=await ambil(r.child('meta'));if(m2)m=m2}if(!isi||isi.r!==m.r||typeof isi.j!=='string')throw new Error('isi');const L=rujuk(isi.j),F=await ambilFoto(r,L),t=satukan(isi.j,F),o=JSON.parse(t);if(!o||typeof o!=='object'||typeof o.uid!=='string')throw new Error('rusak');return {t,m,o,f:L}}
+const simpananku=()=>{try{save()}catch(_){}return localStorage.getItem(SKEY)};
+const ringkas=o=>({n:clean(o.name,14)||'Warga',lv:lvOf(Math.max(0,o.xp|0)),k:Math.max(0,o.koin|0),h:(o.home|0)>=0&&o.home!=null?1:0});
+/* ---------- cadangan di perangkat ---------- */
+const tanpaFoto=t=>{const F=new Map(),j=pisah(t,F);return satukan(j,new Map())};
+function cadang(t,uid){if(!t)return true;const o=JSON.parse(t);let L=(baca(KC)||[]).filter(x=>x&&typeof x.s==='string');L.unshift(Object.assign({t:Date.now(),uid:uid||'',s:t},ringkas(o)));L=L.slice(0,3);while(L.length){if(pasang(KC,JSON.stringify(L)))return true;if(L.length>1)L.pop();else{const p=tanpaFoto(L[0].s);if(p.length>=L[0].s.length)return false;L[0].s=p}}return false}
+const cadanganku=()=>A?(baca(KC)||[]).map((x,i)=>Object.assign({i},x)).filter(x=>x.uid===A.uid):[];
+/* ---------- jam ---------- */
+const jamT=t=>t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const lalu=t=>{const d=(Date.now()-t)/60000;return d<1.5?'baru saja':d<60?`${Math.round(d)} menit lalu`:jamT(t)};
+/* ---------- kirim ke akun ---------- */
+async function naik(){if(!A||!siap||!sinkron||!punya||!hidup||W.TUTUP56||!S.name)return !ubahan;if(sibuk){await sibuk;if(!ubahan)return true;if(!punya||W.TUTUP56)return false}
+ let sls;sibuk=new Promise(r=>sls=r);lastT=performance.now();try{
+  const teks=simpananku(),v=ver;if(!teks)return false;const F=new Map(),j=pisah(teks,F),o=JSON.parse(teks);if(j.length>1950000){gagalT='Simpananmu terlalu besar untuk dikirim.';return false}
+  const pun=new Set(A.f||[]);for(const [h,u] of F)if(!pun.has(h)){await batas(rf().child('foto/'+h).set(u),30000);pun.add(h);setA({f:[...pun]})}
+  if(!punya||W.TUTUP56)return false;
+  const tok=Math.random().toString(36).slice(2,12);setA({tok:[...(A.tok||[]),tok].slice(-6)});
+  await batas(rf().update({meta:Object.assign(ringkas(o),{r:dasar+1,t:ON.waktu(),tok,a:alat()}),isi:{r:dasar+1,j}}),25000);
+  dasar++;terakhir=Date.now();gagalT='';sigL=sig();ubahan=ver!==v;mt=0;setA({r:dasar,tok:[],kotor:ubahan?1:0,mt:0,t:terakhir});
+  /* foto yang sudah tidak dipakai di simpanan maupun cadangan dihapus dari akun */
+  const pakai=new Set([...F.keys(),...(A.c||[])]),sisa=[...pun].filter(h=>!pakai.has(h)).slice(0,8);if(sisa.length){setA({f:[...pun].filter(h=>!sisa.includes(h))});for(const h of sisa)rf().child('foto/'+h).remove().catch(()=>{})}
+  return true}catch(e){if(ditolak(e)){setTimeout(periksa,0)}else console.warn('akun56 kirim',e&&e.code||e);return false}finally{const f=sls;sibuk=0;f()}}
+const sig=()=>[S.home,(S.look||[]).join('.'),lvl(),(S.furn||[]).length,(S.anakS||[]).length,(S.album||[]).length,S.sr53?1:0,Math.floor(S.koin/250)].join('|');
+setInterval(()=>{if(!A||!started||W.TUTUP56)return;if(ubahan){mt+=5;if(mt%15===0)setA({mt})}if(!punya){if(sinkron&&siap&&hidup&&!klaimJ)klaim();return}const d=performance.now()-lastT;if(ubahan&&hidup&&!sibuk&&(d>90000||d>15000&&sig()!==sigL))naik()},5000);
+D.addEventListener('visibilitychange',()=>{if(D.hidden&&started&&ubahan)naik()});W.addEventListener('pagehide',()=>{if(started&&ubahan)naik()});
+/* ---------- mencocokkan dengan akun ---------- */
+async function periksa(){try{await banding(await ambil(rf().child('meta')))}catch(e){console.warn('akun56 periksa',e&&e.code||e)}}
+async function banding(m){const cr=m?m.r|0:0;if(cr>dasar&&m.tok&&(A.tok||[]).includes(m.tok)){dasar=cr;setA({r:cr,tok:[]})}
+ if(m&&m.t)terakhir=m.t;
+ if(cr===dasar)return beres();
+ if(cr<dasar){dasar=cr;ubahan=true;setA({r:cr,kotor:1});return beres()}
+ if(!S.name||!ubahan)return muat(m,'');
+ if(mt<120)return muat(m,`Karaktermu dilanjutkan dari simpanan terbaru di akun (${m.a||'perangkat lain'}, ${jamT(m.t)}).`);
+ return pilih(m)}
+function beres(){if(!sinkron){sinkron=1;bukaG();let l=0;try{l=sessionStorage.getItem('janes56.lanjut');sessionStorage.removeItem('janes56.lanjut')}catch(_){}if(l&&S.name&&!started)setTimeout(()=>{if(!started&&!LY)$('#go').click()},50)}lepas();gambar();tandai()}
+let muatJ=0;async function muat(m,ps){if(muatJ)return;muatJ=1;tahan();try{const cb=`${A.uid}.${m.r}`;let lp=0;try{lp=sessionStorage.getItem('janes56.muat')===cb}catch(_){}if(lp){W.TUTUP56=1;kabar('Browser ini tidak mau menyimpan data game, jadi karaktermu tidak bisa dimuat di sini. Buka lewat Chrome atau Safari biasa, bukan jendela penyamaran.');return}
+  kabar('Memuat karaktermu dari akun…',1);const x=await unduh(rf(),m);
+  const kini=localStorage.getItem(SKEY);W.TUTUP56=1;if(ubahan&&S.name&&!cadang(kini,A.uid)){W.TUTUP56=0;kabar('Penyimpanan browser ini penuh, jadi karaktermu belum bisa dimuat.');muatJ=0;return}
+  if(!pasang(SKEY,x.t)){buang(KC);if(!pasang(SKEY,x.t)){if(kini)pasang(SKEY,kini);kabar('Penyimpanan browser ini penuh, jadi karaktermu belum bisa dimuat.');return}}
+  setA({r:x.m.r,kotor:0,mt:0,tok:[],f:x.f,t:x.m.t||0});try{sessionStorage.setItem('janes56.muat',`${A.uid}.${x.m.r}`)}catch(_){}if(ps)pesanNanti(ps);if(tekan)try{sessionStorage.setItem('janes56.lanjut','1')}catch(_){}location.reload()
+ }catch(e){muatJ=0;W.TUTUP56=0;console.warn('akun56 muat',e&&(e.code||e.message));kabar('Karaktermu belum bisa dimuat. Dicoba lagi sebentar lagi…',1);await jeda(5000);return periksa()}}
+/* dua perangkat sama-sama punya kemajuan yang belum digabung: pemain yang memilih */
+let pilihJ=0;function pilih(m){if(pilihJ)return;pilihJ=1;tahan();const s=ringkas(S);const P=layar('Pilih karakter yang dipakai',{tetap:1});P.t('Akunmu dimainkan di dua perangkat, dan kemajuannya berbeda. Yang tidak dipilih tetap disimpan sebagai cadangan.');
+ P.kartu('Di akun',m,`Tersimpan ${jamT(m.t)}${m.a?` dari ${m.a}`:''}`);P.kartu('Di perangkat ini',s,`Sekitar ${Math.max(1,Math.round(mt/60))} menit belum tersimpan ke akun`);
+ P.b('Pakai yang di akun',async()=>{P.tutup();pilihJ=0;await muat(m,'Kemajuan dari akun dipakai. Yang tadi di perangkat ini ada di cadangan.')},1);
+ P.b('Pakai yang di perangkat ini',async()=>{P.sibuk('Menyimpan…');try{const c=await simpanCad(rf(),m);dasar=m.r;setA({r:m.r,tok:[],c,f:[...new Set([...(A.f||[]),...c])]});ubahan=true;ver++;await rebut();P.tutup();pilihJ=0;beres();await naik()}catch(e){P.salah(galat(e))}});}
+/* simpanan akun yang akan diganti disalin dulu ke tempat cadangan di akun */
+async function simpanCad(r,m){const isi=await ambil(r.child('isi'),25000);if(isi&&typeof isi.j==='string'){await batas(r.child('cad').set({m:{n:m.n||'Warga',lv:m.lv|0,k:m.k|0,h:m.h|0,t:m.t||0},j:isi.j}),25000);return rujuk(isi.j)}return []}
+/* ---------- satu perangkat yang aktif ---------- */
+async function klaim(){if(!A||!siap||!sinkron||klaimJ||punya)return;klaimJ=1;try{const r=aktR=rf().child('aktif');const a=await ambil(r,7000);
+  if(a&&a.on&&a.d!==SESI&&a.d!==sesiL){kabar('Karaktermu masih terbuka di perangkat lain. Menyimpan yang di sana dulu…',1);await batas(r.child('m').set(SESI),5000);
+   await new Promise(ok=>{const t=setTimeout(f,6000);let h;function f(){clearTimeout(t);r.off('value',h);ok()}h=r.on('value',s=>{const v=s.val();if(!v||v.d===SESI||!v.on)f()},f)})}
+  await rebut();lastT=performance.now();await banding(await ambil(rf().child('meta'),7000));
+  if(punya&&!W.TUTUP56&&!pilihJ&&!muatJ&&ubahan&&started)naik()
+ }catch(e){console.warn('akun56 klaim',e&&e.code||e)}finally{klaimJ=0;gambar()}}
+/* langsung memakai akun di sini; perangkat lain berhenti tanpa menimpa pilihan pemain */
+async function rebut(){const r=aktR=rf().child('aktif');await batas(r.set({d:SESI,on:true,t:ON.waktu()}),7000);await batas(r.onDisconnect().update({on:false}),7000);punya=1;dengar(r)}
+function dengar(r){if(aktH)return;aktH=r.on('value',s=>{const v=s.val();if(!v||!punya||W.TUTUP56)return;if(v.d!==SESI){punya=0;parkir();return}if(v.m&&v.m!==SESI){serah(r,v.m);return}if(!v.on)r.update({on:true}).then(()=>r.onDisconnect().update({on:false})).catch(()=>{})},()=>{aktH=null})}
+let serahJ=0;async function serah(r,ke){if(serahJ)return;serahJ=1;try{if(started){await batas(naik(),5000)}}catch(_){}punya=0;try{await r.onDisconnect().cancel();await batas(r.set({d:ke,on:true,t:ON.waktu()}),4000)}catch(_){}parkir()}
+function parkir(){if(started){try{save()}catch(_){}}pesanNanti('Karaktermu dilanjutkan di perangkat lain. Tekan Masuk kampung kalau mau main di sini lagi.');muatUlang()}
+/* ---------- mulai ---------- */
+let pantauJ=0;function pantau(){if(pantauJ)return;pantauJ=1;W.claude.online.pantau(async v=>{const dulu=hidup;hidup=v;if(!v){if(A&&punya&&dulu)tahan();return}if(!dulu&&A&&punya&&!W.TUTUP56){try{const a=await ambil(aktR);if(a&&a.d!==SESI){punya=0;parkir();return}await aktR.update({on:true});await aktR.onDisconnect().update({on:false});await periksa()}catch(e){console.warn('akun56 sambung',e&&e.code||e)}finally{if(!muatJ&&!pilihJ)lepas()}}gambar()})}
+async function mulai(){for(;;){try{await ON.uid();break}catch(e){if(e&&e.code==='akun/keluar'){habis=1;gambar();return}await jeda(5000)}}
+ pantau();const u=ON.pengguna();
+ if(!A&&u&&!u.isAnonymous){baruA(u.uid,'');if(S.name){ubahan=true;mt=9999;setA({kotor:1,mt})}} /* browser membuang catatan akun, tapi sesinya masih ada */
+ if(!A){bukaG();sinkron=1;try{await ambil(ON.ref(u.uid).child('meta'),15000);siap=1}catch(e){if(!ditolak(e))setTimeout(async()=>{try{await ambil(ON.ref(u.uid).child('meta'),20000);siap=1;gambar()}catch(_){}},20000)}gambar();return}
+ for(;;){try{const m=await ambil(rf().child('meta'));siap=1;await banding(m);return}catch(e){if(ditolak(e)){siap=0;sinkron=1;bukaG();gambar();return}await jeda(5000)}}}
+/* ---------- tombol Masuk kampung ---------- */
+let tekan=0;{const go=$('#go'),g0=go.onclick;let tg=0;go.onclick=async function(ev){if(started||!A||habis||W.TUTUP56&&!muatJ)return g0.call(go,ev);if(tg||muatJ||pilihJ)return;tg=tekan=1;const t0=go.textContent;try{snd.init()}catch(_){}try{go.textContent='Memuat…';const t=performance.now();while(!sinkron&&performance.now()-t<9000&&!muatJ&&!pilihJ)await jeda(100);if(sinkron&&siap&&hidup)await batas(klaim(),16000).catch(()=>{})}finally{go.textContent=t0;tg=0}
+  if(muatJ||pilihJ||W.TUTUP56)return;kabar('');tekan=0;return g0.call(go,ev)}}
+/* tab lain di browser yang sama masuk atau keluar akun: tab ini tidak boleh menimpa simpanannya */
+W.addEventListener('storage',e=>{if(e.key!==KA)return;const c=baca(KA);if((c?c.uid:'')!==(A?A.uid:''))muatUlang()});
+/* ---------- layar ---------- */
+const css=D.createElement('style');css.textContent=`
+#ak56{margin:8px 0;padding:8px 10px;border:2px dashed #a8764a;border-radius:10px;background:#fffaf0;color:#4a3028;font-size:14px;line-height:1.35;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ak56[hidden]{display:none}#ak56 span{flex:1 1 170px}@media(max-width:480px){#ak56 span{flex-basis:100%}#ak56 .b56{flex:1}}
+.b56{min-height:44px;padding:8px 14px;border:2px solid #a8764a;border-radius:9px;background:#f3e2c6;color:#4a3028;font:700 15px 'Pixelify Sans',system-ui,sans-serif;cursor:pointer}
+.b56.ut{background:#5f8246;border-color:#43622f;color:#fffbea;box-shadow:0 3px 0 #34501f}.b56:disabled{opacity:.55;cursor:default}
+#ak56 .b56{min-height:38px;padding:5px 12px;font-size:14px}
+#ly56{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(24,16,28,.68)}
+#ly56 .k{width:min(100%,440px);max-height:calc(var(--dvh,1dvh)*96);overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:9px;background:#fdf3e2;color:#4a3028;border:3px solid #a8764a;border-radius:14px;box-shadow:0 0 0 4px #f3e2c6,0 0 0 7px #6a4630,0 14px 30px rgba(0,0,0,.45);font-size:15px;line-height:1.4}
+#ly56 .j{display:flex;align-items:center;gap:8px;justify-content:space-between}#ly56 h3{margin:0;color:#43622f;font:13px/1.45 'Press Start 2P',monospace}
+#ly56 p{margin:0}#ly56 label{display:block;font-weight:600;color:#7c5c48;font-size:14px}
+#ly56 input{display:block;width:100%;min-height:44px;margin-top:3px;padding:8px 10px;font:16px system-ui,sans-serif;color:#4a3028;background:#fffdf6;border:2px solid #d9b98e;border-radius:9px;-webkit-user-select:text;user-select:text}
+#ly56 .r{display:flex;gap:8px;align-items:flex-end}#ly56 .r label{flex:1}
+#ly56 .c{padding:8px 10px;background:#fffaf0;border:2px solid #d9b98e;border-radius:10px}#ly56 .c small{display:block;color:#7c5c48}
+#ly56 .s{color:#b03a2a;font-weight:600}#ly56 .s:empty{display:none}#ly56 .s.ok{color:#43622f}
+#ly56 .l{background:none;border:0;padding:6px 0;color:#43622f;text-decoration:underline;font:600 14px 'Pixelify Sans',system-ui,sans-serif;cursor:pointer;text-align:left;min-height:36px}`;D.head.appendChild(css);
+const el=(t,k,x)=>{const e=D.createElement(t);if(k)e.className=k;if(x!=null)e.textContent=x;return e};
+let LY=null;function layar(judul,o={}){if(LY)LY.tutup();try{keys.clear()}catch(_){}const w=el('div');w.id='ly56';w.setAttribute('role','dialog');w.setAttribute('aria-label',judul);const k=el('div','k'),j=el('div','j');j.append(el('h3','',judul));k.append(j);w.append(k);D.body.append(w);
+ for(const e of ['keydown','keyup','keypress','pointerdown','click','wheel','touchstart'])w.addEventListener(e,x=>x.stopPropagation());
+ const s=el('div','s');s.setAttribute('role','status');const P={k,w,tutup(){if(LY===P)LY=null;w.remove()},el:e=>{k.insertBefore(e,s);return e},t:x=>P.el(el('p','',x)),salah(x){s.className='s';s.textContent=x;for(const b of k.querySelectorAll('button'))b.disabled=false},sibuk(x){s.className='s ok';s.textContent=x;for(const b of k.querySelectorAll('button'))b.disabled=true},baik(x){P.salah(x);s.className='s ok'},
+  b(x,f,ut){const b=P.el(el('button','b56'+(ut?' ut':''),x));b.type='button';b.onclick=()=>f(b);return b},l(x,f){const b=P.el(el('button','l',x));b.type='button';b.onclick=()=>f(b);return b},
+  kartu(a,m,c){const d=el('div','c');d.append(el('b','',a),el('div','',`${m.n||'Warga'}, level ${m.lv||1}, ${m.k|0} koin${m.h?', punya rumah':''}`));if(c)d.append(el('small','',c));return P.el(d)}};
+ k.append(s);if(!o.tetap){const x=el('button','b56','Tutup');x.type='button';x.style.cssText='min-height:36px;padding:4px 10px;font-size:13px';x.onclick=()=>P.tutup();j.append(x);w.addEventListener('keydown',e=>{if(e.key==='Escape')P.tutup()})}LY=P;return P}
+/* permainan berhenti menerima tombol selama layar akun terbuka */
+W.addEventListener('keydown',e=>{if(!LY)return;if(LY.w.contains(e.target))return;e.stopImmediatePropagation();if(e.key!=='Tab')e.preventDefault()},true);
+const galat=e=>{const c=String(e&&(e.code||e.message)||'');if(/email-already-in-use|credential-already-in-use/.test(c))return 'Email ini sudah punya akun. Pilih Masuk, bukan Daftar.';if(/invalid-email|missing-email/.test(c))return 'Tulisan emailnya belum benar.';if(/weak-password|missing-password/.test(c))return 'Kata sandi paling sedikit 6 huruf atau angka.';if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return 'Email atau kata sandinya tidak cocok. Kalau belum pernah daftar, daftar dulu di perangkat yang ada karaktermu.';if(/too-many/.test(c))return 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.';if(/operation-not-allowed|admin-restricted|configuration-not-found/.test(c))return 'Akun belum dinyalakan oleh pembuat game.';if(/user-disabled/.test(c))return 'Akun ini dinonaktifkan.';if(/network|timeout|lama|sdk|unavailable|luring/.test(c))return 'Internetnya belum tersambung ke server. Coba lagi sebentar.';if(/penuh/.test(c))return 'Penyimpanan browser ini penuh, jadi karaktermu belum bisa dimuat.';if(/provider-already-linked|requires-recent/.test(c))return 'Muat ulang game, lalu coba lagi.';console.warn('akun56',c);return `Belum berhasil. Coba lagi sebentar. (kode: ${c.slice(0,50)})`};
+/* salah ketik alamat yang sering terjadi; email salah tidak bisa dipakai masuk lagi */
+const SALAH={'gmial.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gmaill.com':'gmail.com','gnail.com':'gmail.com','gmail.id':'gmail.com','yaho.com':'yahoo.com','yahoo.con':'yahoo.com','yahoo.co':'yahoo.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','outlok.com':'outlook.com','iclod.com':'icloud.com','icloud.con':'icloud.com'};
+function isian(P,baru,email){const f=el('form');f.style.cssText='display:flex;flex-direction:column;gap:9px';f.noValidate=true;const l1=el('label','','Email'),e=el('input');e.type='email';e.name='email';e.autocomplete='username';e.inputMode='email';e.autocapitalize='none';e.spellcheck=false;e.maxLength=120;e.value=email||'';l1.append(e);
+ const r=el('div','r'),l2=el('label','',baru?'Buat kata sandi (paling sedikit 6)':'Kata sandi'),p=el('input');p.type='password';p.name='password';p.autocomplete=baru?'new-password':'current-password';p.maxLength=100;l2.append(p);const li=el('button','b56','Lihat');li.type='button';li.onclick=()=>{const v=p.type==='password';p.type=v?'text':'password';li.textContent=v?'Tutupi':'Lihat'};r.append(l2,li);f.append(l1,r);const k=el('button','b56 ut',baru?'Daftar':'Masuk');k.type='submit';f.append(k);P.el(f);
+ let yakin='';return {e,p,f,kirim:g=>f.onsubmit=ev=>{ev.preventDefault();const m=e.value.trim(),d=m.split('@')[1]||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return P.salah(galat({code:'invalid-email'}));const x=SALAH[d.toLowerCase()];if(baru&&x&&yakin!==m){yakin=m;return P.salah(`Maksudmu ${m.split('@')[0]}@${x}? Perbaiki dulu, atau tekan Daftar sekali lagi kalau emailnya memang begitu.`)}if(p.value.length<6)return P.salah(baru?galat({code:'weak-password'}):'Tulis kata sandinya dulu.');g(m,p.value)}}}
+/* ---- daftar ---- */
+function daftar(email){if(A)return panel();const P=layar('Daftar akun');P.t(S.name?`${S.name} dan semua kemajuannya akan tersimpan di akun ini. Di HP atau laptop lain, tinggal Masuk dengan email yang sama.`:'Dengan akun, karaktermu bisa dimainkan di HP dan laptop mana saja.');const I=isian(P,1,email);P.l('Sudah punya akun? Masuk',()=>masuk(I.e.value.trim()));
+ I.kirim(async(m,p)=>{P.sibuk('Membuat akun…');try{if(!siap)throw {code:'network'};const uid=await ON.daftar(m,p);I.p.value='';baruA(uid,'');ubahan=!!S.name;ver++;setA({kotor:ubahan?1:0});sinkron=1;hidup=true;P.sibuk('Menyimpan karaktermu ke akun…');await klaim();let ok=!S.name;if(S.name&&punya){ubahan=true;ok=await naik()}P.tutup();gambar();const H=layar('Akunmu sudah jadi');H.t(`Emailnya: ${m}`);H.t(ok?'Karaktermu sudah tersimpan di akun. Di perangkat lain, buka game ini, tekan Masuk, lalu tulis email dan kata sandi yang sama. Cukup sekali di tiap perangkat.':'Karaktermu belum sempat terkirim ke akun, dan akan dikirim sendiri saat internetnya lancar. Jangan ganti perangkat dulu. Lihat statusnya di HP, aplikasi Akun.');H.b('Oke',()=>H.tutup(),1)}catch(e){P.salah(galat(e))}});if(!('ontouchstart' in W))I.e.focus()}
+/* ---- masuk ---- */
+function masuk(email){const P=layar(habis?'Masuk lagi':'Masuk akun');P.t(habis?'Sesi akunmu di perangkat ini sudah berakhir. Masuk lagi supaya kemajuanmu tersimpan.':'Pakai email dan kata sandi yang kamu buat waktu daftar.');const I=isian(P,0,email);
+ P.l('Lupa kata sandi',async()=>{const m=I.e.value.trim();if(!/@/.test(m))return P.salah('Tulis emailmu di atas dulu.');P.sibuk('Mengirim…');try{await ON.lupa(m);P.baik('Kalau email itu terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Periksa juga folder Spam.')}catch(e){P.salah(/user-not-found/.test(e&&e.code)?'Kalau email itu terdaftar, tautannya sudah dikirim.':galat(e))}});
+ if(!A)P.l('Belum punya akun? Daftar',()=>daftar(I.e.value.trim()));
+ I.kirim(async(m,p)=>{P.sibuk('Masuk…');let h=null;try{h=await ON.masuk(m,p);I.p.value='';const mt0=await ambil(h.ref().child('meta'));
+   if(A&&A.uid===h.uid){setA({app:'akun'});return muatUlang()}
+   const t=simpananku(),punyaKar=!!S.name&&!A&&(S.xp>0||S.home>=0||S.koin>60);
+   if(!mt0){if(!S.name||A)return ambilAkun(P,h,null);const R=layar('Akun ini masih kosong',{tetap:1});R.t('Belum ada karakter di akun ini. Mau memasukkan karakter di perangkat ini?');R.kartu('Di perangkat ini',ringkas(S));R.b('Ya, masukkan',()=>ganti(R,h,null),1);R.b('Batal',()=>{h.batal();R.tutup()});return}
+   if(!punyaKar)return ambilAkun(P,h,mt0);
+   const R=layar('Karakter mana yang dipakai?',{tetap:1});R.t('Di perangkat ini sudah ada karakter lain.');R.kartu('Di akun',mt0,mt0.t?`Terakhir disimpan ${jamT(mt0.t)}`:'');R.kartu('Di perangkat ini',ringkas(S));
+   R.b(`Pakai ${mt0.n||'karakter'} dari akun`,()=>ambilAkun(R,h,mt0),1);R.t(`${S.name} tetap tersimpan di perangkat ini, dan muncul lagi kalau kamu keluar dari akun.`);
+   R.b(`Ganti isi akun dengan ${S.name}`,()=>{const Y=layar('Ganti karakter di akun?',{tetap:1});Y.t(`${mt0.n||'Karakter'} (level ${mt0.lv||1}, ${mt0.k|0} koin) di akun akan diganti dengan ${S.name} (level ${lvl()}, ${S.koin} koin) di semua perangkat. Karakter yang lama disimpan sebagai cadangan di akun.`);Y.b('Ya, ganti',()=>ganti(Y,h,mt0),1);Y.b('Batal',()=>{h.batal();Y.tutup()})});
+   R.b('Batal',()=>{h.batal();R.tutup()});void t}catch(e){if(h&&!(A&&A.uid===h.uid))h.batal();P.salah(galat(e))}});if(!('ontouchstart' in W))I.e.focus()}
+/* karakter dari akun dimuat ke perangkat ini; karakter tamu disimpan di tempat lain, bukan dihapus */
+async function ambilAkun(P,h,m){P.sibuk('Memuat karaktermu…');try{const x=m?await unduh(h.ref(),m):null,kini=simpananku();W.TUTUP56=1;let ok=true;if(S.name&&kini){if(A)ok=cadang(kini,A.uid);else ok=pasang(KT,kini)||pasang(KT,tanpaFoto(kini))}
+  if(ok&&x){ok=pasang(SKEY,x.t);if(!ok&&kini)pasang(SKEY,kini)}else if(ok)buang(SKEY);
+  if(!ok){if(!A)buang(KT);W.TUTUP56=0;throw {code:'penuh'}}
+  baruA(h.uid,'akun');setA({r:x?x.m.r:0,f:x?x.f:[],t:x?x.m.t||0:0});pesanNanti(x?`Selamat datang kembali, ${x.o.name||'Warga'}! Karaktermu sudah ada di perangkat ini.`:'Kamu sudah masuk. Buat karaktermu, lalu ia tersimpan di akun.');location.reload()}catch(e){W.TUTUP56=0;P.salah(galat(e))}}
+/* karakter tamu di perangkat ini dipindahkan ke akun yang sudah ada, beserta rumah dan buku tamunya */
+async function ganti(P,h,m){P.sibuk('Memindahkan karaktermu…');try{const G=ON.pengguna().uid,B=h.uid,teks=simpananku(),o=JSON.parse(teks),F=new Map();o.idL=G;const t2=JSON.stringify(o),j=pisah(t2,F),r=h.ref();
+  const c=m?await simpanCad(r,m):[];for(const [k,u] of F)await batas(r.child('foto/'+k).set(u),30000);const n=(m?m.r|0:0)+1;
+  await batas(r.update({meta:Object.assign(ringkas(o),{r:n,t:ON.waktu(),tok:'pindah',a:alat()}),isi:{r:n,j}}),25000);
+  W.TUTUP56=1;pasang(SKEY,t2);baruA(B,'akun');setA({r:n,f:[...new Set([...F.keys(),...c])],c,t:Date.now()});
+  try{const raw=W.RAW43&&W.RAW43[o.home];if(o.home>=0&&raw&&raw.o===G){await batas(ON.dok('houses/h'+o.home).set({j:JSON.stringify({o:null,ts:Date.now()}),u:G,o:null}),8000);await batas(h.dok('houses/h'+o.home).set({j:JSON.stringify(Object.assign({},raw,{o:B,q:G})),u:B,o:B}),8000)}}catch(e){console.warn('akun56 rumah',e&&e.code)}
+  for(const k of ['notes','scores'])try{const v=await ambil(ON.dok(k+'/'+G),8000);if(!v||typeof v.j!=='string')continue;const d=JSON.parse(v.j);if(k==='notes'){const w=await ambil(h.dok(k+'/'+B),8000);const L=w&&typeof w.j==='string'?JSON.parse(w.j).L:null;if(Array.isArray(L))d.L=[...L,...(Array.isArray(d.L)?d.L:[])].slice(-30)}await batas(h.dok(k+'/'+B).set({j:JSON.stringify(d),u:B}),8000);await batas(ON.dok(k+'/'+G).remove(),8000)}catch(e){console.warn('akun56 '+k,e&&e.code)}
+  await ON.keluarTamu();pesanNanti(`${o.name} sekarang tersimpan di akunmu.`);location.reload()}catch(e){W.TUTUP56=0;P.salah(galat(e))}}
+/* ---- keluar ---- */
+function keluar(){const P=layar('Keluar dari akun?');const g=baca(KT);P.t(`Karaktermu tetap aman di akun dan bisa dibuka lagi kapan saja. ${g&&g.name?`Di perangkat ini, ${g.name} yang dulu akan muncul lagi.`:'Perangkat ini kembali ke layar buat karakter baru.'}`);
+ const pergi=async()=>{W.TUTUP56=1;try{if(punya&&aktR){punya=0;await batas(aktR.onDisconnect().cancel(),3000);await batas(aktR.update({on:false}),3000)}}catch(_){}const t=localStorage.getItem(KT);if(t)pasang(SKEY,t);else buang(SKEY);buang(KT);buang(KA);A=null;try{await batas(ON.keluar(),5000)}catch(_){}location.reload()};
+ P.b('Keluar',async()=>{P.sibuk('Menyimpan dulu…');if(!habis&&!punya&&ubahan)await batas(klaim(),12000).catch(()=>{});let ok=!ubahan;if(!ok&&!habis)ok=await batas(naik(),15000).catch(()=>false);if(ok||!S.name)return pergi();const Y=layar('Belum semuanya tersimpan');Y.t('Kemajuan terakhir di perangkat ini belum sampai ke akun. Sambungkan internet dulu, atau tetap keluar. Kalau tetap keluar, bagian itu disimpan sebagai cadangan di perangkat ini.');Y.b('Jangan keluar dulu',()=>Y.tutup(),1);Y.b('Tetap keluar',()=>{const t=simpananku();if(!cadang(t,A.uid))return Y.salah('Cadangannya tidak bisa disimpan karena penyimpanan browser penuh.');pergi()})},1);P.b('Batal',()=>P.tutup())}
+/* ---- cadangan ---- */
+async function cadangan(){const P=layar('Cadangan');P.t('Karakter yang pernah tergantikan di akun ini.');const L=cadanganku();for(const x of L){P.kartu('Di perangkat ini',x,jamT(x.t));P.b(`Pakai ${x.n}`,()=>pulih(x.n,async()=>x.s))}
+ try{const m=siap&&hidup?await ambil(rf().child('cad/m')):null;if(m){P.kartu('Di akun',m,jamT(m.t));P.b(`Pakai ${m.n}`,()=>pulih(m.n,async()=>{const j=await ambil(rf().child('cad/j'),25000);return satukan(j,await ambilFoto(rf(),rujuk(j)))}))}if(!m&&!L.length)P.t('Belum ada cadangan.')}catch(e){P.salah(galat(e))}}
+function pulih(n,f){const P=layar('Pakai cadangan ini?',{tetap:1});P.t(`${n} dari cadangan akan menggantikan karakter yang sekarang. Karakter yang sekarang disimpan sebagai cadangan.`);P.b('Ya, pakai',async()=>{P.sibuk('Memuat…');try{const t=await f(),o=JSON.parse(t);if(!o||typeof o.uid!=='string')throw new Error('rusak');const kini=simpananku();W.TUTUP56=1;if(!cadang(kini,A.uid)||!pasang(SKEY,t)){pasang(SKEY,kini);W.TUTUP56=0;throw {code:'penuh'}}setA({kotor:1,mt:9999});pesanNanti(`${n} dari cadangan sudah dipakai.`);location.reload()}catch(e){W.TUTUP56=0;P.salah(galat(e))}},1);P.b('Batal',()=>P.tutup())}
+/* ---- layar utama akun ---- */
+const statusT=()=>habis?'Sesi berakhir. Masuk lagi supaya kemajuanmu tersimpan.':gagalT||(!hidup?'Sedang tidak tersambung. Kemajuanmu disimpan di perangkat ini dulu, lalu dikirim ke akun saat tersambung.':!sinkron?'Sedang mencocokkan dengan akun…':ubahan?`Tersimpan sendiri tiap beberapa saat.${terakhir?` Terakhir ${lalu(terakhir)}.`:''}`:terakhir?`Semua kemajuanmu sudah tersimpan (${lalu(terakhir)}).`:'Belum ada karakter yang disimpan.');
+function panel(){if(habis)return masuk();if(!A){const P=layar('Akun');if(!siap){P.t('Akun butuh sambungan Online. Coba lagi sesudah tulisan di atas menjadi Online.');return}P.t(S.name?`${S.name} sekarang hanya tersimpan di perangkat ini. Dengan akun, karaktermu ikut ke HP dan laptop mana saja.`:'Dengan akun, karaktermu ikut ke HP dan laptop mana saja.');P.b('Daftar akun baru',()=>daftar(),1);P.b('Sudah punya akun, masuk',()=>masuk());P.t('Akun tidak wajib. Kalau sudah masuk, kamu tidak perlu masuk lagi tiap main.');return}
+ const P=layar('Akunmu'),u=ON.pengguna(),c=el('div','c');c.append(el('b','',u&&u.email||'Akun'),el('small','',statusT()));P.el(c);
+ P.b('Simpan sekarang',async()=>{P.sibuk('Menyimpan…');if(!punya)await batas(klaim(),12000).catch(()=>{});ver++;ubahan=true;const ok=S.name?await naik():false;c.lastChild.textContent=statusT();ok?P.baik('Sudah tersimpan di akun.'):P.salah(gagalT||(S.name?'Belum terkirim. Dicoba lagi sendiri saat internetnya lancar.':'Buat karaktermu dulu.'))},1);
+ P.b('Cadangan',()=>cadangan());P.b('Ganti kata sandi lewat email',async()=>{P.sibuk('Mengirim…');try{await ON.lupa(u.email);P.baik('Tautan ganti kata sandi sudah dikirim ke emailmu. Periksa juga folder Spam. Sesudah diganti, perangkatmu akan diminta masuk lagi.')}catch(e){P.salah(galat(e))}});P.b('Keluar dari akun ini',()=>keluar())}
+Q.panel=panel;
+/* baris kecil di layar awal */
+const st=el('div');st.id='ak56';st.hidden=true;$('#start h2').after(st);let kbr='';
+function kabar(t,sbk){kbr=t;void sbk;gambar();if(t&&started&&!LY)try{toast(t)}catch(_){}}
+function gambar(){st.textContent='';const tl=(x,f,ut)=>{const b=el('button','b56'+(ut?' ut':''),x);b.type='button';b.onclick=f;st.append(b)},tx=x=>st.append(el('span','',x));st.hidden=false;
+ if(habis){tx('Sesi akunmu di perangkat ini sudah berakhir.');tl('Masuk lagi',()=>masuk(),1);return}
+ if(A){const u=ON.pengguna();tx(kbr||(sinkron?`Akun ${u&&u.email||''}. Karaktermu tersimpan di akun.`:'Mencocokkan karaktermu dengan akun…'));if(sinkron)tl('Akun',panel);return}
+ if(!siap){if(kbr)tx(kbr);else st.hidden=true;return}
+ if(!S.name){tx('Sudah pernah main di perangkat lain?');tl('Masuk',()=>masuk(),1);tl('Daftar',()=>daftar());return}
+ tx(kbr||`${S.name} baru tersimpan di perangkat ini.`);tl('Simpan ke akun',()=>daftar(),1);tl('Masuk',()=>masuk())}
+const tandai=()=>{try{const b=$('#bKar');if(b&&b.dataset)b.dataset.ak=A?1:0}catch(_){}};
+/* aplikasi Akun di HP */
+HP11.akun56=(H,on,HP)=>{H(`<h3>Akun</h3><div class="cd ak1"></div><button class="bt h ak2">${A?(habis?'Masuk lagi':'Buka akun'):'Daftar atau masuk'}</button>`);const u=ON.pengguna();HP.body.querySelector('.ak1').textContent=A?`${u&&u.email||'Akunmu'}. ${statusT()}`:'Karaktermu baru tersimpan di perangkat ini. Dengan akun, ia ikut ke HP dan laptop mana saja, dan kamu cukup masuk sekali.';on('.ak2',()=>{const x=HP.el&&HP.el.querySelector('[data-k="x"]');if(x)x.click();panel()})};
+/* satu kali saja: ingatkan pemain lama yang belum punya akun */
+let mainT=0;const ig=setInterval(()=>{if(!started||A||!siap||S.tip56||D.hidden)return;mainT+=20;if(mainT<480||dlg||LY||UI11.cur)return;S.tip56=1;save();clearInterval(ig);toast('Mau karaktermu ikut waktu ganti HP? Buka HP, lalu aplikasi Akun.','gold')},20000);
+/* pesan sesudah game dimuat ulang */
+try{const p=sessionStorage.getItem(KP);if(p){sessionStorage.removeItem(KP);kbr=p}}catch(_){}
+Q._t={get A(){return A},get dasar(){return dasar},get ubahan(){return ubahan},get punya(){return punya},get sinkron(){return sinkron},get siap(){return siap},get hidup(){return hidup},naik,klaim,set mt(v){mt=v;setA({mt:v})},get mt(){return mt}};
+gambar();mulai();
+})()}catch(e){console.error('akun56',e)}
+/* <<< akun56 */
 chanUI();renderQ();renderPlayers();renderInv();updClock();requestAnimationFrame(loop);
 }
 </script>
