@@ -33853,7 +33853,7 @@ function susunJ(){const M=[],at=(x,y)=>x>=X0&&x<MW&&y>=0&&y<MH&&M[y*MW+x];let X0
  JL.H=pita([X0,X1],[0,MH],(x,y)=>at(x,y)).map(q=>({t:'H',y0:q.a,y1:q.b,x0:q.s,x1:q.t}));JL.V=pita([0,MH],[X0,X1],(y,x)=>at(x,y)).map(q=>({t:'V',x0:q.a,x1:q.b,y0:q.s,y1:q.t}));
  JL.S=[...JL.H,...JL.V];JL.S.forEach((s,i)=>{s.i=i;s.N=[];const h=s.t==='H';s.c=((h?s.y0+s.y1:s.x0+s.x1)+1)*8;s.w=((h?s.y1-s.y0:s.x1-s.x0)+1)*4;s.p0=(h?s.x0:s.y0)*16;s.p1=((h?s.x1:s.y1)+1)*16;
   /* ujung yang bertemu tepi kota: kendaraan keluar dan masuk dari situ */const m=(h?s.y0+s.y1:s.x0+s.x1)>>1,k=a=>h?L48.kosong(a,m):L48.kosong(m,a);s.k0=k((h?s.x0:s.y0)-1)&&k((h?s.x0:s.y0)-2);s.k1=k((h?s.x1:s.y1)+1)&&k((h?s.x1:s.y1)+2)});
- JL.N=[];for(const h of JL.H)for(const v of JL.V)if(h.x0<=v.x1&&v.x0<=h.x1&&h.y0<=v.y1&&v.y0<=h.y1){const n={h,v,x0:v.x0*16,x1:(v.x1+1)*16,y0:h.y0*16,y1:(h.y1+1)*16,pg:null};/* lengan: arah mana saja yang punya jalan. Semua pertemuan tiga jalan atau lebih diberi lampu */n.a={w:h.x0<v.x0,e:h.x1>v.x1,n:v.y0<h.y0,s:v.y1>h.y1};n.lampu=(n.a.w|0)+(n.a.e|0)+(n.a.n|0)+(n.a.s|0)>2;n.fs=n.x0===124*16&&n.y0===17*16?0:(v.x0*3+h.y0*5)%16;n.zo={w:0,e:0,n:0,s:0};JL.N.push(n);h.N.push(n);v.N.push(n)}
+ JL.N=[];for(const h of JL.H)for(const v of JL.V)if(h.x0<=v.x1&&v.x0<=h.x1&&h.y0<=v.y1&&v.y0<=h.y1){const n={h,v,x0:v.x0*16,x1:(v.x1+1)*16,y0:h.y0*16,y1:(h.y1+1)*16,pg:null};/* lengan: arah mana saja yang punya jalan. Lampu hanya di perempatan penuh (empat lengan), sisanya memakai giliran dan pelan */n.a={w:h.x0<v.x0,e:h.x1>v.x1,n:v.y0<h.y0,s:v.y1>h.y1};n.lampu=(n.a.w|0)+(n.a.e|0)+(n.a.n|0)+(n.a.s|0)>3;n.fs=n.x0===124*16&&n.y0===17*16?0:(v.x0*3+h.y0*5)%16;n.zo={w:0,e:0,n:0,s:0};JL.N.push(n);h.N.push(n);v.N.push(n)}
  for(const s of JL.S){const h=s.t==='H';if(s.N.some(n=>(h?n.x0:n.y0)<=s.p0+16))s.k0=false;if(s.N.some(n=>(h?n.x1:n.y1)>=s.p1-16))s.k1=false}
  /* boleh dimasuki: jalan yang punya simpang lain atau ujung keluar di arah itu */
  for(const s of JL.S){s.ke=(n,ar)=>{const at=s.t==='H'?(ar>0?n.x1:n.x0):(ar>0?n.y1:n.y0);if(ar>0?s.k1&&s.p1>at+48:s.k0&&s.p0<at-48)return true;if(ar>0?s.p1-at>150:at-s.p0>150)return true;return s.N.some(q=>q!==n&&(s.t==='H'?(q.x0-n.x0)*ar>0:(q.y0-n.y0)*ar>0))}}
@@ -33877,7 +33877,7 @@ const MB=L48.MB=[],HP48=document.body.classList.contains('touch'),pil=a=>a[Math.
 const ISI=['sedan','sedan','hatch','hatch','suv','taksi','angkot','pikap','boks','motor','motor','motor','motor'];let idM=0;
 function baruM(k){const J=JN[k];return {id:++idM,k,w:k==='taksi'?pil(['emas','biru','putih']):k==='angkot'?pil(['teal','biru','merah','daun']):k==='boks'?pil(['jingga','biru','merah','teal']):pil(['merah','biru','putih','hitam','perak','teal','krem','ungu','jingga','emas']),
  mk:pil([2,3,3,4]),lk:J.mt?validLook([Math.random()*4|0,Math.random()*4|0,[0,3,4,13][Math.random()*4|0],Math.random()*12|0,Math.random()*6|0,0,0,0,0,0,0,0,1,0]):null,
- v:0,mx:J.v*acak(.85,1.15),lalai:Math.random()<.1,rt:0,x:0,y:0,f:'e',al:1,s:null,ar:1,nx:null,diam:0,sen:0,rem:0,kl:0,mk2:0}}
+ v:0,mx:J.v*acak(.85,1.15),lalai:Math.random()<.04,rt:0,x:0,y:0,f:'e',al:1,s:null,ar:1,nx:null,diam:0,sen:0,rem:0,kl:0,mk2:0}}
 const jauhMe=(x,y,d)=>Math.abs(x-me.x)>d||Math.abs(y-me.y)>d*.7;
 const bebas=(x,y,d,v)=>MB.every(q=>q===v||Math.hypot(q.x-x,q.y-y)>d);
 /* taruh di tengah jalan (awal) atau di ujung kota (masuk) */
@@ -33896,11 +33896,21 @@ const JATUH=L48.JATUH=new Map();/* lk -> {t0,s,d} */
 const bisaKena=()=>started&&!me.room&&(!ADG.on||L48.K)&&!RIDE&&!FUN&&!MG&&!L48.P&&!(window.IK29&&0);
 L48.orang=[];
 /* pemain yang ditinggal diam di jalan tidak ditabrak: semua sopir berhenti */let gerakT=performance.now(),gx_=0,gy_=0;
-function kumpulOrang(){const L=L48.orang;L.length=0;const X=me.x,Y=me.y,dk=(a,b)=>Math.abs(a-X)<620&&Math.abs(b-Y)<420;if(bisaKena())L.push({x:me.x,y:me.y-3,aku:1,rb:!!L48.aku()||!!L48.JG||!!L48.TL||performance.now()-gerakT>7000,dm:!L48.aku()&&performance.now()-gerakT>7000});if(L48.K){for(const w of ADG._A.sc.actors)if(dk(w.x,w.y))L.push({x:w.x,y:w.y-3,rb:1});for(const e of others.values())if(e.sn===ADG.id&&dk(e.rx,e.ry))L.push({x:e.rx,y:e.ry-3,e});return L}for(const w of WALKERS)if(dk(w.x,w.y))L.push({x:w.x,y:w.y-3,w,rb:JATUH.has(w.lk)});for(const e of others.values())if(!e.mine&&!e.rm&&!e.sn&&dk(e.rx,e.ry))L.push({x:e.rx,y:e.ry-3,e,dm:!e.mv});return L}
+/* gerak pemain dan orang lain dibaca, supaya sopir tahu siapa yang sebentar lagi ada di depannya */
+const GA=L48.gerak={x:0,y:0,vx:0,vy:0,t:0},LJ=[[0,1],[0,-1],[-1,0],[1,0]],arahO=(o,d,mv,v)=>{const a=mv&&LJ[d];o.vx=a?a[0]*v:0;o.vy=a?a[1]*v:0;return o};
+const bacaGerak=()=>{const n=performance.now(),d=(n-GA.t)/1000;if(d<=0)return;const a=me.x-GA.x,b=me.y-GA.y;if(d>.4||Math.hypot(a,b)>40){GA.vx=GA.vy=0}else{const k=Math.min(1,d*9);GA.vx+=(a/d-GA.vx)*k;GA.vy+=(b/d-GA.vy)*k;if(Math.hypot(GA.vx,GA.vy)<8)GA.vx=GA.vy=0}GA.x=me.x;GA.y=me.y;GA.t=n;
+ /* simpang yang sedang atau sebentar lagi dilewati pemain: yang belum masuk menunggu di garis */const ada=GA.jl=bisaKena()&&L48.jalan2(me.x,me.y-3);for(const m of JL.N){let k=0;if(ada&&Math.abs(me.x-m.x0)<260&&Math.abs(me.y-m.y0)<260)for(const t of [0,.4,.8,1.2]){const X=me.x+GA.vx*t,Y=me.y-3+GA.vy*t;if(X>m.x0-(t?0:8)&&X<m.x1+(t?0:8)&&Y>m.y0-(t?0:8)&&Y<m.y1+(t?0:8)){k=1;break}}m.akuT=k?(m.akuT||0)+d:0;m.aku=k&&m.akuT<7}};
+/* sangat dekat dengan pemain yang ada di aspal: merayap, supaya sentuhan tidak sampai melukai */
+const dekatAku=(x,y,f)=>{if(!GA.jl)return 1e9;const [a,b]=DV[f],u=(me.x-x)*a+(me.y-3-y)*b,l=Math.abs((me.x-x)*b)+Math.abs((me.y-3-y)*a);return u>0&&l<(kend?28:40)?26+Math.max(0,Math.hypot(u,l)-38)*.9:1e9};
+L48.gerakAku=()=>!!(GA.vx||GA.vy);
+L48.jalan2=(x,y)=>L48.K?JL.S.some(s=>s.t==='H'?Math.abs(y-s.c)<s.w*2&&x>s.p0&&x<s.p1:Math.abs(x-s.c)<s.w*2&&y>s.p0&&y<s.p1):L48.jalan(Math.floor(x/T),Math.floor(y/T));
+function kumpulOrang(){bacaGerak();const L=L48.orang;L.length=0;const X=me.x,Y=me.y,dk=(a,b)=>Math.abs(a-X)<620&&Math.abs(b-Y)<420;if(bisaKena())L.push({x:me.x,y:me.y-3,aku:1,rb:!!L48.aku()||!!L48.JG||!!L48.TL||performance.now()-gerakT>7000,dm:!L48.aku()&&performance.now()-gerakT>7000,vx:GA.vx,vy:GA.vy});if(L48.K){for(const w of ADG._A.sc.actors)if(dk(w.x,w.y))L.push({x:w.x,y:w.y-3,rb:1});for(const e of others.values())if(e.sn===ADG.id&&dk(e.rx,e.ry))L.push({x:e.rx,y:e.ry-3,e});return L}for(const w of WALKERS)if(dk(w.x,w.y))L.push(arahO({x:w.x,y:w.y-3,w,rb:JATUH.has(w.lk)},w.d,w.mv,w.v||40));for(const e of others.values())if(!e.mine&&!e.rm&&!e.sn&&dk(e.rx,e.ry))L.push(arahO({x:e.rx,y:e.ry-3,e,dm:!e.mv},e.d,e.mv,90));return L}
 /* jarak bersih ke benda di jalur */
 const jarak=(v,ox,oy,op,ol,mg)=>{const [dx,dy]=DV[v.f],a=(ox-v.x)*dx+(oy-v.y)*dy,b=Math.abs((ox-v.x)*dy)+Math.abs((oy-v.y)*dx);if(b>lbr(v)*(dy?1:.8)+ol+(mg||0)||a<0)return 1e9;return a-pjgA(v)-op};
 const pjgA=v=>{const J=JN[v.k];return v.f==='e'||v.f==='w'?(J?J.L/2:v.pj||24):(J?(J.mt?10:16):v.pj2||20)};
 const DEK=170;
+/* orang yang belum di depan mobil, tapi sebentar lagi masuk ke lajurnya: jarak untuk berhenti sebelum titik itu */
+const duga=(v,o)=>{if(!o.vx&&!o.vy)return 1e9;const s=v.v!=null?v.v:v.sp||0;let b=1e9;for(const t of [.25,.5,.8,1.1]){const g=jarak(v,o.x+o.vx*t,o.y+o.vy*t,5,3,2);if(g>2&&g<s*t+46&&g-8<b)b=Math.max(0,g-8)}return b};L48.duga=duga;
 /* jangan masuk simpang kalau jalan keluarnya penuh */
 const lega=(v,n)=>{const q=v.nx||{s:v.s,ar:v.ar},h=q.s.t==='H',l=lajur(q.s,q.ar),e=h?(q.ar>0?n.x1:n.x0):(q.ar>0?n.y1:n.y0);for(const o of MB){if(o===v||!o.s||o.v>14)continue;const a=((h?o.x:o.y)-e)*q.ar,b=Math.abs((h?o.y:o.x)-l);if(b<10&&a>-pjgA(o)&&a<pjgA(v)*2+pjgA(o)+4)return false}return true};
 function langkah(v,dt){const J=JN[v.k],[dx,dy]=DV[v.f],h=v.s.t==='H';let mx=v.mx,G=1e9,mk=0;
@@ -33910,15 +33920,17 @@ function langkah(v,dt){const J=JN[v.k],[dx,dy]=DV[v.f],h=v.s.t==='H';let mx=v.mx
  for(const q of W4.VS)if(q.on){const g=jarak(v,q.x,q.y-6,q.f===v.f?24:20,10,-2);if(g<G&&!(DV[q.f][0]===-dx&&DV[q.f][1]===-dy)){G=g;mk=0}}
  /* kendaraan pemain dan pemain lain */
  /* orang: ada waktu sadar dulu, sopir lalai lebih lama. Di zebra cross semua sopir lebih awas */
- let ad=0;const hin=v.hin>performance.now();if(hin)mx=Math.min(mx,24);for(const o of L48.orang){const g=jarak(v,o.x,o.y,5,3,1);if(g>120||g<-pjgA(v)*2)continue;ad=1;if(o.dm){if(hin)continue;if(v.diam>7&&g<16){v.hin=performance.now()+6500;continue}}const z=o.rb||v.v<30||L48.zebra(o.x,o.y)||o.e||(o.aku&&uiBlock());v.lh=(v.lh||0)+dt;const sadar=z?0:(v.lalai?1.15:o.aku?.32:.16);if(v.lh>sadar||g<4&&v.v<20){if(g-3<G){G=Math.max(0,g-5);mk=0;v.org=1}}}
+ let ad=0;if(v.hin>performance.now()&&L48.gerakAku())v.hin=0;const lolos=v.sbr>performance.now(),hin=v.hin>performance.now()||lolos;if(hin)mx=Math.min(mx,24);else mx=Math.min(mx,dekatAku(v.x,v.y,v.f));for(const o of L48.orang){const g=jarak(v,o.x,o.y,5,3,1);if(o.aku&&!hin){/* pelan kalau pemain ada di dekat depan mobil */const u=(o.x-v.x)*dx+(o.y-v.y)*dy,l=Math.abs((o.x-v.x)*dy)+Math.abs((o.y-v.y)*dx);if(u>0&&u<150&&l<44&&!o.dm)mx=Math.min(mx,60)}if(g>120||g<-pjgA(v)*2){if(!hin){const q=duga(v,o);if(q<G){G=q;mk=0;if(o.aku&&v.diam>5)v.sbr=performance.now()+3200}}continue}ad=1;if(o.aku&&lolos)continue;/* sudah lama saling menunggu: mobil lewat pelan sekali */if(o.aku&&!o.rb&&v.diam>5){v.sbr=performance.now()+3200;continue}if(o.dm){if(hin)continue;if(v.diam>7&&g<16){v.hin=performance.now()+6500;continue}}const z=o.rb||v.v<30||L48.zebra(o.x,o.y)||o.e||(o.aku&&uiBlock());v.lh=(v.lh||0)+dt;const sadar=z?0:(v.lalai?.6:o.aku?.1:.16);if(v.lh>sadar||g<4&&v.v<20){if(g-3<G){G=Math.max(0,g-5);mk=0;v.org=1}}}
  if(!ad){v.lh=0;v.org=0}
  /* belokan dan simpang */
  const N=depan(v);if(N&&!v.nx&&N.d<150){const z=pilihN(v,N.n);v.nx=z?{n:N.n,s:z[0],ar:z[1]}:{n:N.n,s:v.s,ar:v.ar}}
  v.sen=0;let tg=1e9;
- if(v.nx){const q=v.nx,blk=q.s!==v.s;if(blk){const l=lajur(q.s,q.ar);tg=(l-(h?v.x:v.y))*v.ar;const kn=h?(v.ar>0?q.ar>0:q.ar<0):(v.ar>0?q.ar<0:q.ar>0);v.sen=tg<110?(kn?1:-1):0;if(tg<46)mx=Math.min(mx,38+Math.max(0,tg)*.5)}
+ if(v.nx){const q=v.nx,blk=q.s!==v.s;if(blk){const l=lajur(q.s,q.ar);tg=(l-(h?v.x:v.y))*v.ar;const kn=h?(v.ar>0?q.ar>0:q.ar<0):(v.ar>0?q.ar<0:q.ar>0);v.sen=tg<110?(kn?1:-1):0;if(tg<46)mx=Math.min(mx,(GA.jl&&Math.hypot(v.x-me.x,v.y-me.y)<100?26:38)+Math.max(0,tg)*.5)}
   /* berhenti di garis: lampu merah atau simpang sedang dipakai */
   const n=q.n,gr=((h?(v.ar>0?n.x0:n.x1):(v.ar>0?n.y0:n.y1))-(h?v.x:v.y))*v.ar-pjgA(v)-5;
-  if(gr>-10&&v.di!==n){/* gs: jarak ke garis berhenti. Giliran ditunggu di garis, jadi tidak ada yang tertahan di zebra sampai merah lagi */let th=0,gs=gr;if(n.lampu&&v.trb!==n){const l=LAMPU48(n)[v.s.t],gl=gr-n.zo[ASAL[v.f]];if(gl>-10)gs=gl;if(gl>-10&&(l===0||l===1&&gl>26))th=1;if(th&&gl<120){G=Math.min(G,Math.max(0,gl));mk=0;if(v.ijin===n&&gl>2){n.pk&&n.pk.delete(v);v.ijin=null;v.nxb=false}}}
+  if(!n.lampu&&!L48.K&&gr>-10&&v.di!==n)mx=Math.min(mx,42+Math.max(0,gr)*.4);/* tanpa lampu: semua pelan sebelum simpang */
+  if(gr>-10&&v.di!==n&&n.aku&&(GA.vx*dx+GA.vy*dy<30||jarak(v,me.x,me.y-3,8,6,6)>200)){G=Math.min(G,Math.max(0,n.lampu?Math.max(gr-n.zo[ASAL[v.f]],0):gr));mk=0;if(v.ijin===n){n.pk&&n.pk.delete(v);v.ijin=null;v.nxb=false}}
+  else if(gr>-10&&v.di!==n){/* gs: jarak ke garis berhenti. Giliran ditunggu di garis, jadi tidak ada yang tertahan di zebra sampai merah lagi */let th=0,gs=gr;if(n.lampu&&v.trb!==n){const l=LAMPU48(n)[v.s.t],gl=gr-n.zo[ASAL[v.f]];if(gl>-10)gs=gl;if(gl>-10&&(l===0||l===1&&gl>26))th=1;if(th&&gl<120){G=Math.min(G,Math.max(0,gl));mk=0;if(v.ijin===n&&gl>2){n.pk&&n.pk.delete(v);v.ijin=null;v.nxb=false}}}
    if(!th&&gs<30&&v.trb!==n){/* giliran di simpang */const P=n.pk||(n.pk=new Map());for(const [w,t] of P)if(!w.s||w.ijin!==n||performance.now()-t>1500)P.delete(w);const cocok=[...P.keys()].every(w=>w===v||(w.f===v.f&&!w.nxb&&!blk)||(!w.nxb&&!blk&&w.s===v.s));if(cocok&&lega(v,n)||v.tk>14&&[...P.keys()].every(w=>w.di!==n)){P.set(v,performance.now());v.nxb=blk;v.ijin=n}else if(v.ijin!==n){G=Math.min(G,Math.max(0,gs));mk=0}}}}
  if(v.ijin&&v.ijin.pk)v.ijin.pk.set(v,performance.now());
  /* perlintasan kereta */
@@ -33958,9 +33970,9 @@ UI11.ents.push(()=>{const L=[];if(!diKota48())return L;for(const v of MB)if(v.s&
 /* kendaraan dinas (bus, ambulans, polisi, damkar, pos) ikut mengerem untuk kendaraan dan orang */
 const u4=W4.upd;W4.upd=function(dt){if(diKota48()&&JL.siap)for(const v of W4.VS){if(v.sp0==null)v.sp0=v.sp;v.pj=v.kind==='bus'||v.kind==='damkar'?28:20;v.pj2=20;v.lb=12;if(!v.on)continue;let G=1e9;const w={k:'-',f:v.f,x:v.x,y:v.y-6,pj:v.pj,pj2:20,lb:12},[dx,dy]=DV[v.f];
    for(const q of MB)if(q.s&&!(DV[q.f][0]===-dx&&DV[q.f][1]===-dy))G=Math.min(G,jarak(w,q.x,q.y,pjgA(q),lbr(q)*.6,-3));for(const q of W4.VS)if(q!==v&&q.on&&!(DV[q.f][0]===-dx&&DV[q.f][1]===-dy))G=Math.min(G,jarak(w,q.x,q.y-6,24,8,-3));
-   let ad=0;for(const o of L48.orang){const g=jarak(w,o.x,o.y,5,3,1);if(g<110&&g>-40){ad=1;v.lh=(v.lh||0)+dt;if(v.lh>.35||o.rb||v.sp<30||o.e||L48.zebra(o.x,o.y)){G=Math.min(G,Math.max(0,g-6));if(v.sp<10){v.kl=(v.kl||0)-dt;if(v.kl<=0){v.kl=3;L48.bunyi('klakson',v)}}}}}if(!ad)v.lh=0;
+   let ad=0;w.v=v.sp;for(const o of L48.orang){const g=jarak(w,o.x,o.y,5,3,1);if(g>=110||g<=-40)G=Math.min(G,duga(w,o));if(g<110&&g>-40){ad=1;v.lh=(v.lh||0)+dt;if(v.lh>.12||o.rb||v.sp<30||o.e||L48.zebra(o.x,o.y)){G=Math.min(G,Math.max(0,g-6));if(v.sp<10){v.kl=(v.kl||0)-dt;if(v.kl<=0){v.kl=3;L48.bunyi('klakson',v)}}}}}if(!ad)v.lh=0;
    /* bus, mobil pos dan mobil polisi patroli ikut berhenti di lampu merah. Ambulans dan pemadam boleh lewat, tapi pelan */let lm=0;{const q=L48.lampuDepan(v.x,v.y-6,v.f);if(q){const g=q.d-(DV[v.f][0]?v.pj:20)-4;if(v.kind==='ambulans'||v.kind==='damkar'){if(q.s===0&&g<46&&g>-60&&v.sp>42)v.sp=Math.max(42,v.sp-150*dt)}else if(g>-10&&g<120&&(q.s===0||q.s===1&&g>26)){lm=1;G=Math.min(G,Math.max(0,g))}}}
-   v.mct=G<8&&!lm?(v.mct||0)+dt:lm?v.mct||0:0;const mau=v.mct>12&&!lm?v.sp0:Math.min(v.sp0,G>1e8?1e9:Math.sqrt(Math.max(0,2*100*(G-4))));v.sp+=Math.max(-190*dt,Math.min(70*dt,mau-v.sp));if(v.sp<.4)v.sp=0;if(v.pg48>0){v.pg48-=dt;v.sp=0}}
+   v.mct=G<8&&!lm?(v.mct||0)+dt:lm?v.mct||0:0;const mau=v.mct>12&&!lm?Math.min(v.sp0,26):Math.min(v.sp0,GA.jl&&Math.hypot(v.x-me.x,v.y-me.y)<120?48:1e9,dekatAku(v.x,v.y-6,v.f),G>1e8?1e9:Math.sqrt(Math.max(0,2*100*(G-4))));v.sp+=Math.max(-190*dt,Math.min(70*dt,mau-v.sp));if(v.sp<.4)v.sp=0;if(v.pg48>0){v.pg48-=dt;v.sp=0}}
  const r=u4.apply(this,arguments);try{L48.upd(dt)}catch(e){if(!L48.galat){L48.galat=1;console.error('lalin48',e)}}return r};
 /* tiang lampu di semua simpang yang punya lampu. Tiap tiang berdiri di seberang, di kanan arah datangnya kendaraan */
 if(typeof drawLampu==='function'){const l0=drawLampu;let tl=null;drawLampu=function(c){if(!JL.siap||!JL.N.some(n=>n.lampu))return l0.apply(this,arguments)};
@@ -33974,6 +33986,7 @@ if(typeof drawLampu==='function'){const l0=drawLampu;let tl=null;drawLampu=funct
  UI11.ents.push(()=>{const L=[];if(!diKota48()||!JL.siap)return L;for(const n of JL.N){if(!n.lampu||Math.abs(n.x0-me.x)>VW/2+120||Math.abs(n.y0-me.y)>VH/2+140)continue;for(const [a,t,f] of TG)if(n.a[a]){const [x,y]=letak(n,a,f);L.push([y,26,{k:'tl48',x,y,n,t}])}}return L})}
 /* lampu depan di malam hari */
 if(typeof lights==='function'){const l0=lights;lights=function(){const L=l0.apply(this,arguments);if(diKota48()&&JL.siap)for(const v of MB)if(v.s&&v.al>.5&&L48.dilihat(v)){const [a,b]=DV[v.f],n=pjgA(v);L.push([v.x+a*(n+16),v.y-4+b*(n+14),JN[v.k].mt?20:27,.95],[v.x+a*(n+36),v.y-2+b*(n+30),JN[v.k].mt?16:22,.6])}return L}}
+
 
 /* ---------- bunyi: klakson, rem, tabrakan, sirene. Makin jauh makin pelan ---------- */
 let AC48=null,bs48=null;
@@ -34014,7 +34027,7 @@ let AKU=null;L48.aku=()=>AKU;
 let kebal=0,mrh=0,tenang=0,pul=0,cdS=0,lx=0,ly=0,lpj=0;const padat48=(x,y)=>{if(!L48.K)return hit(x,y);const g=ADG._A.sc.g,q=(a,b)=>{const z=g[Math.floor(b/T)],k=z&&z[Math.floor(a/T)];return k===undefined||k==='x'||k==='#'};return q(x-5,y)||q(x+5,y)||q(x-5,y-4)||q(x+5,y-4)};
 L48.masuk=(v,x,y,m)=>{const [a,b]=DV[v.f],u=(x-v.x)*a+(y-v.y)*b,w=Math.abs((x-v.x)*b)+Math.abs((y-v.y)*a),n=pjgA(v);return u>-n+2-m&&u<n+2+m&&w<(a?Math.min(9,lbr(v)):lbr(v))-1+m};
 const geser=(x,y,a,b,n)=>{let X=x,Y=y;for(let i=0;i<n;i++){const nx=X+a,ny=Y+b;if(padat48(nx,ny))break;X=nx;Y=ny}return [X,Y]};
-function kenaAku(v,sp,b,pel,dari){const nk=kend|0,mob=nk===5||nk===6||nk===-1||nk===7;let D=Math.max(4,Math.round((6+sp*.33)*b*(mob?.35:nk?.8:1)*(dari?.5:1)));const h0=S.hp==null?100:S.hp;S.hp=dari?Math.min(h0,Math.max(25,h0-D)):Math.max(0,h0-D);if(dari)D=Math.ceil(h0-S.hp);kebal=mob?1.6:2.8;mrh=.5;tenang=0;fx(me.x+(mob?0:14),me.y-34,'-'+D,'#ff6a5a');FX.push({tp:'bar',a:h0,b:S.hp,t0:performance.now()});ledak((me.x+v.x)/2,(me.y+v.y)/2-12,mob?.8:1);if(v.k!=='-'||v.asli)bekas(v,14+Math.round(sp*.22));guncang(mob?5:7+sp*.03,mob?260:380);L48.bunyi('tabrak');try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}
+function kenaAku(v,sp,b,pel,dari){L48.akhir=v;const nk=kend|0,mob=nk===5||nk===6||nk===-1||nk===7;let D=Math.max(4,Math.round((6+sp*.33)*b*(mob?.35:nk?.8:1)*(dari?.5:1)));const h0=S.hp==null?100:S.hp;S.hp=dari?Math.min(h0,Math.max(25,h0-D)):Math.max(0,h0-D);if(dari)D=Math.ceil(h0-S.hp);kebal=mob?1.6:2.8;mrh=.5;tenang=0;fx(me.x+(mob?0:14),me.y-34,'-'+D,'#ff6a5a');FX.push({tp:'bar',a:h0,b:S.hp,t0:performance.now()});ledak((me.x+v.x)/2,(me.y+v.y)/2-12,mob?.8:1);if(v.k!=='-'||v.asli)bekas(v,14+Math.round(sp*.22));guncang(mob?5:7+sp*.03,mob?260:380);L48.bunyi('tabrak');try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}
  const [a,c]=DV[v.f],sm=a?(me.y<v.y?-1:1):(me.x<v.x?-1:1);const xa=me.x,ya=me.y;let q=geser(me.x,me.y,a*2,c*2,mob?5:Math.min(17,8+Math.round(sp*.08)));q=geser(q[0],q[1],a?0:sm*2,a?sm*2:0,mob?5:8);if(mob){me.x=q[0];me.y=q[1]}path=null;ADG._A.path=null;pendingTalk=null;pendingSeat=null;if(me.sit)standUp();if(fi.st)stopFish();
  if(!mob){AKU={t0:performance.now(),d:S.hp<=0?99:2,s:a?a:sm>0?1:-1,x:q[0],y:q[1],xa,ya,T:.34+Math.min(.16,sp*.0014),h:9+Math.min(12,sp*.11),p:sp>58?1:0,oleh:dari||null};pushPresence(true)}
  v.pg48=2.6;v.lalai=false;v.v=0;if(v.sp!=null)v.sp=0;save();renderQ();
@@ -34028,10 +34041,11 @@ L48.tabrak=dt=>{const n=performance.now();if(kebal>0)kebal-=dt;if(mrh>0)mrh-=dt;
  const L=[];for(const v of MB)if(v.s)L.push(v);for(const v of W4.VS)if(v.on){v._v=v.sp;L.push({f:v.f,x:v.x,y:v.y-6,pj:v.pj,pj2:20,lb:12,v:v.w>0?0:v.sp,b:1.25,asli:v,k:'-'})}
  const bs=bisaKena()&&!AKU&&!uiBlock();
  for(const v of L){const J=JN[v.k],b=J?J.b:v.b,mg=kend>1?6:3;
-  if(v.v>28){if(bs&&kebal<=0&&L48.masuk(v,me.x,me.y-3,mg)){L48.bunyi('rem',v);kenaAku(v.asli||v,v.v,b,J&&J.mt?'Kamu diserempet motor':'Kamu tertabrak');if(v.asli){v.asli.pg48=2.6;v.asli.sp=0}break}
+  const kn=bs&&L48.masuk(v,me.x,me.y-3,mg),dp=kn&&(()=>{const [a,c]=DV[v.f];return (me.x-v.x)*a+(me.y-3-v.y)*c>pjgA(v)*.3})();/* hanya bagian depan yang melukai; menyentuh sisi mobil cuma terdorong */
+  if(v.v>28){if(kn&&!dp){const [a]=DV[v.f],q=a?geser(me.x,me.y,0,me.y-3<v.y?-1:1,5):geser(me.x,me.y,me.x<v.x?-1:1,0,5);me.x=q[0];me.y=q[1]}else if(kn&&kebal<=0){L48.bunyi('rem',v);kenaAku(v.asli||v,v.v,b,J&&J.mt?'Kamu diserempet motor':'Kamu tertabrak');if(v.asli){v.asli.pg48=2.6;v.asli.sp=0}break}
    for(const w of L48.K?[]:WALKERS)if(!JATUH.has(w.lk)&&Math.abs(w.x-me.x)<560&&Math.abs(w.y-me.y)<380&&Math.abs(w.x-v.x)<60&&Math.abs(w.y-v.y)<60&&L48.masuk(v,w.x,w.y-3,1)){const [a,c]=DV[v.f];kenaOrang(w,v,a,c);(v.asli||v).pg48=3.4;(v.asli||v).lalai=false;if(v.asli)v.asli.sp=0;else v.v=0}}
   else if(bs&&L48.masuk(v,me.x,me.y-3,mg-1)){/* kendaraan diam itu padat */const [a]=DV[v.f],kr=a?0:1;let q;if(kr)q=geser(me.x,me.y,me.x<v.x?-1:1,0,6);else q=geser(me.x,me.y,0,me.y-3<v.y?-1:1,6);
-   if(laju>125&&kend>1&&kebal<=0){kebal=1.4;const D=Math.round(4+laju*.05);S.hp=Math.max(1,S.hp-D);fx(me.x,me.y-30,'-'+D,'#ff6a5a');mrh=.35;FX.push({tp:'bar',a:S.hp+D,b:S.hp,t0:performance.now()});ledak((me.x+v.x)/2,(me.y+v.y)/2-10,.85);guncang(7,320);L48.bunyi('tabrak');if(L48.langgar)L48.langgar('kendaraan');const [u,w]=me.d===3?[-2,0]:me.d===2?[2,0]:me.d===0?[0,-2]:[0,2];q=geser(me.x,me.y,u,w,9);(v.asli||v).pg48=2;save();toast(`Kamu menabrak kendaraan lain. Nyawa -${D}.`)}
+   if(laju>125&&laju<330&&kend>1&&kebal<=0&&((v.x-me.x)*GA.vx+(v.y-me.y+3)*GA.vy)>laju*8){kebal=1.4;const D=Math.round(4+laju*.05);S.hp=Math.max(1,S.hp-D);fx(me.x,me.y-30,'-'+D,'#ff6a5a');mrh=.35;FX.push({tp:'bar',a:S.hp+D,b:S.hp,t0:performance.now()});ledak((me.x+v.x)/2,(me.y+v.y)/2-10,.85);guncang(7,320);L48.bunyi('tabrak');if(L48.langgar)L48.langgar('kendaraan');const [u,w]=me.d===3?[-2,0]:me.d===2?[2,0]:me.d===0?[0,-2]:[0,2];q=geser(me.x,me.y,u,w,9);(v.asli||v).pg48=2;save();toast(`Kamu menabrak kendaraan lain. Nyawa -${D}.`)}
    me.x=q[0];me.y=q[1]}}
  /* pemain mengebut dan menyenggol warga */
  if(bs&&(kend>1||kend===1||kend===-1)&&laju>90&&cdS<=0)for(const w of L48.K?[]:WALKERS)if(!JATUH.has(w.lk)&&Math.hypot(w.x-me.x,w.y-me.y)<12){cdS=1.2;const a=me.d===3?1:me.d===2?-1:0,b=me.d===0?1:me.d===1?-1:0;kenaOrang(w,null,a,b);if(L48.langgar)L48.langgar('orang');toast(`Kamu menyenggol ${w.n}. Pelan-pelan kalau ada orang, ya.`);break}
@@ -34072,6 +34086,12 @@ function bebasR(sc){for(const [x,y] of [[8,10],[11,9],[9,9],[7,9],[10,8],[12,8],
 try{const p0=HP10.pres;HP10.pres=p=>{p0(p);if(AKU){p.jt48=AKU.s>0?1:2;if(AKU.oleh)p.jo48=AKU.oleh}};const n0=P4NET;P4NET=(e,pr)=>{if(n0)n0(e,pr);const j=pr&&(pr.jt48===1||pr.jt48===2)?pr.jt48:0;if(j&&!e.jt48){JATUH.set(e.lk,{t0:performance.now(),d:2,s:j===1?1:-1,T:.42,h:15,p:1});if(!ADG.on||e.sn===ADG.id){ledak(e.rx,e.ry-14,.9);L48.bunyi('tabrak',{x:e.rx,y:e.ry})}if(pr.jo48===S.uid&&L48.kenaTeman)L48.kenaTeman(e)}e.jt48=j}}catch(e){console.warn('net48',e)}
 /* angkat dari rebah kalau pemain pindah ruangan lebih dulu */
 L48._={fx,ledak,debu,guncang,bekas,kenaAku,FX,BAN};
+/* ---------- rem otomatis kendaraan pemain: melambat kalau ada kendaraan atau orang tepat di depannya ---------- */
+if(typeof KSPD!=='undefined'){let kr=1;L48.rem=()=>kr;const hitung=()=>{let ix=0,iy=0;if(uiBlock())return 1;if(keys.has('arrowleft')||keys.has('a'))ix--;if(keys.has('arrowright')||keys.has('d'))ix++;if(keys.has('arrowup')||keys.has('w'))iy--;if(keys.has('arrowdown')||keys.has('s'))iy++;ix+=joy.x;iy+=joy.y;if(!ix&&!iy&&path&&path[0]){ix=path[0][0]*T+8-me.x;iy=path[0][1]*T+12-me.y}const l=Math.hypot(ix,iy);if(l<.1)return 1;const dx=ix/l,dy=iy/l,sp=100*KSPD[kend];let mau=sp;
+ const cek=(x,y,hx,hy,vx,vy)=>{const a=x-me.x,b=y-me.y+3;if(Math.abs(a)>190||Math.abs(b)>190)return;for(const t of [0,.25,.5,.8]){const X=a+vx*t,Y=b+vy*t,u=X*dx+Y*dy,w=Math.abs(X*dy-Y*dx),e=hx*Math.abs(dx)+hy*Math.abs(dy)+8,z=hx*Math.abs(dy)+hy*Math.abs(dx)+6;if(w>z||u<1)continue;const g=u-e,ik=vx*dx+vy*dy;if(t&&(g>sp*t+18||Math.abs(ik)>20&&ik>0))continue;const s=Math.sqrt(Math.max(0,2*240*(g-3)))+(t?0:Math.max(0,ik)*.95);if(s<mau)mau=s}};
+ for(const v of MB)if(v.s){const [a,b]=DV[v.f],h=a!==0;cek(v.x,v.y,h?pjgA(v):lbr(v),h?lbr(v):pjgA(v),a*v.v,b*v.v)}for(const v of W4.VS)if(v.on){const [a,b]=DV[v.f],h=a!==0;cek(v.x,v.y-6,h?28:13,h?12:20,a*v.sp,b*v.sp)}
+ for(const o of L48.orang)if(!o.aku)cek(o.x,o.y,10,8,o.vx||0,o.vy||0);return Math.max(.26,Math.min(1,mau/sp))};
+ const u0=update;update=function(dt,t){const k=kend,ok=started&&k&&KSPD[k]>0&&!me.sit&&bisaKena()&&(diKota48()||L48.K);if(!ok){kr=1;return u0.apply(this,arguments)}const s0=KSPD[k],m=hitung();kr=m<kr?m:Math.min(m,kr+dt*2.4);KSPD[k]=s0*kr;try{return u0.apply(this,arguments)}finally{KSPD[k]=s0}}}
 
 /* ---------- ruangan lama digambar ulang dengan cara gambar yang sama seperti ruangan lain. Petak, kursi, titik aksi, tokoh, dan aturan mainnya tetap ---------- */
 {const RUANG48=window.RUANG48={ok:[],gagal:[]};
@@ -34349,6 +34369,7 @@ L48.K=null;
   sc.leave=function(){keluarK();return l0.apply(this,arguments)}}
  /* lampu depan di malam hari */
 }
+
 
 /* ---------- gelombang kedua: kantor Menara Piksel dan ruangan lain yang masih polos dibanding minimarket, rumah, dan kantor Ansya. Petak, kursi, titik, tokoh, dan aturan main tetap ---------- */
 {const RUANG48=window.RUANG48;
@@ -34827,7 +34848,7 @@ function taat(dt){const n0=JL.N,x=me.x,y=me.y-3;LD=hadap();
  if(!lompat&&naik())for(const n of n0){if(!n.lampu)continue;const D=(a,b)=>a>n.x0+2&&a<n.x1-2&&b>n.y0+2&&b<n.y1-2;if(!D(x,y)||D(px0,py0))continue;
   const dx=x-px0,dy=y-py0;let a=null;if(px0<=n.x0+2&&dx>0)a='w';else if(px0>=n.x1-2&&dx<0)a='e';else if(py0<=n.y0+2&&dy>0)a='n';else if(py0>=n.y1-2&&dy<0)a='s';if(!a||!n.a[a])break;
   if(!L48.jalan(Math.floor((n.x0+n.x1)/32)+(a==='w'?-3:a==='e'?3:0),Math.floor((n.y0+n.y1)/32)+(a==='n'?-3:a==='s'?3:0)))break;const t=a==='w'||a==='e'?'H':'V',m=L48.merahT(n,t);
-  if(m>.8)langgar('merah');else if(LAMPU48(n)[t]===2&&tgu>.8)patuh();tgu=0;break}
+  if(m>1.6)langgar('merah');else if(LAMPU48(n)[t]===2&&tgu>.8)patuh();tgu=0;break}
  px0=x;py0=y}
 /* pengendara yang mau menunggu lampu hijau dapat pujian, dan hadiah kecil sekali sehari */
 function patuh(){const q=sv();q.t=(q.t|0)+1;fx(me.x,me.y-34,'+1','#8cf0a8');if(q.th!==hari()){q.tn=(q.tn|0)+1;if(q.tn>=3){q.tn=0;q.th=hari();S.koin+=10;toast('Kamu tertib tiga kali di lampu merah hari ini. Hadiah dari Pak Bayu: 10 koin.','gold');try{snd.sfx('coin')}catch(_){}renderQ()}}save()}
