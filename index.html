@@ -3399,7 +3399,7 @@ function lights(){const L=[];for(const o of LAMPS)L.push([o.x,o.y-25,46,1]);for(
  for(const [x,y] of [[8,9],[11,9],[36,30],[40,30],[36,9],[40,9]])L.push([x*T+8,y*T+8,30,.8]);trainLights(L);if(window.DUNIA53)DUNIA53.lampu(L);pendopoLights(L);styleLights(L);return L}
 function drawNight(t){const h=clockH(),dk=darkness(h);if(dk<=0)return;const W=cv.width,H=cv.height;if(nightC.width!==W||nightC.height!==H){nightC.width=W;nightC.height=H}
  const a=.52*dk,dusk=h>=16&&h<20||h>=4.5&&h<7.5;nc.globalCompositeOperation='source-over';nc.clearRect(0,0,W,H);nc.fillStyle=dusk&&dk<.8?`rgba(70,30,60,${a})`:`rgba(10,14,48,${a})`;nc.fillRect(0,0,W,H);
- nc.globalCompositeOperation='destination-out';const sx=x=>x*S_+OX,sy=y=>y*S_+OY,LS=lights();
+ nc.globalCompositeOperation='destination-out';const sx=x=>x*S_+OX,sy=y=>y*S_+OY,LS=window.RG58?RG58.cahaya(lights()):lights();
  for(const [x,y,r,s] of LS){const X=sx(x),Y=sy(y),RR=r*S_;if(X<-RR||Y<-RR||X>W+RR||Y>H+RR)continue;const g=nc.createRadialGradient(X,Y,0,X,Y,RR);g.addColorStop(0,`rgba(0,0,0,${.95*s})`);g.addColorStop(1,'rgba(0,0,0,0)');nc.fillStyle=g;nc.fillRect(X-RR,Y-RR,RR*2,RR*2)}
  if(started){const X=sx(me.x),Y=sy(me.y-8),RR=30*S_,g=nc.createRadialGradient(X,Y,0,X,Y,RR);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');nc.fillStyle=g;nc.fillRect(X-RR,Y-RR,RR*2,RR*2)}
  cx.setTransform(1,0,0,1,0,0);cx.drawImage(nightC,0,0);clima(cx,W,H);
@@ -3673,8 +3673,8 @@ $('#emoP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function roomPath(sx,sy,gx,gy){const ok=(x,y)=>x>=0&&y>=0&&x<RW&&y<RH&&!roomSolid(x,y);if(!ok(gx,gy))return null;const prev=new Map([[sx+','+sy,null]]),q=[[sx,sy]];
  while(q.length){const [x,y]=q.shift();if(x===gx&&y===gy){const p=[];let k=x+','+y;while(prev.get(k)){p.push(k.split(',').map(Number));k=prev.get(k)}return p.reverse()}
   for(const [dx,dy] of DIRV){const a=x+dx,b=y+dy,k=a+','+b;if(prev.has(k)||!ok(a,b))continue;prev.set(k,x+','+y);q.push([a,b])}}return null}
-const roomHit=(x,y)=>{const b=(px,py)=>roomSolid(Math.floor(px/T),Math.floor(py/T));return b(x-5,y-5)||b(x+4,y-5)||b(x-5,y-1)||b(x+4,y-1)};
-function roomClick(e){const r=cv.getBoundingClientRect();const wx=((e.clientX-r.left)*dpr-ROX)/ROS,wy=((e.clientY-r.top)*dpr-ROY)/ROS;const tx=Math.floor(wx/T),ty=Math.floor(wy/T);const [sx,sy]=tileOf(me.x,me.y);
+const roomHit=(x,y)=>{const b=window.RG58?(px,py)=>RG58.padat(px,py,roomSolid,'r'):(px,py)=>roomSolid(Math.floor(px/T),Math.floor(py/T));return b(x-5,y-5)||b(x+4,y-5)||b(x-5,y-1)||b(x+4,y-1)||!!window.RG58&&RG58.celah(x,y,roomSolid,RMW,60)};
+function roomClick(e){const r=cv.getBoundingClientRect();const wx=((e.clientX-r.left)*dpr-ROX)/ROS,wy=((e.clientY-r.top)*dpr-ROY)/ROS;const [bx58,by58]=window.RG58?RG58.balik(wx,wy):[wx,wy],tx=Math.floor(bx58/T),ty=Math.floor(by58/T);const [sx,sy]=tileOf(me.x,me.y);
  let p=roomPath(sx,sy,tx,ty);if(!p){let best=null;for(const [dx,dy] of DIRV){const q=roomPath(sx,sy,tx+dx,ty+dy);if(q&&(!best||q.length<best.length))best=q}p=best;if(p&&!p.length){me.d=ty<sy?1:ty>sy?0:tx<sx?2:3;return}}
  if(p){path=p;pendingTalk=null;pendingSeat=null}}
 const worldPos=e=>window.DUNIA53&&DUNIA53.wil(e.sn)?DUNIA53.pos(e):e.sn&&ADG&&ADG.door(e.sn)?ADG.door(e.sn):e.rm&&HOUSES[e.ri]?HOUSES[e.ri].wil&&window.WIL43?WIL43.pintu(HOUSES[e.ri].wil):[HOUSES[e.ri].door[0]*T+8,(HOUSES[e.ri].door[1]+1)*T+8]:[e.rx,e.ry];
@@ -4200,11 +4200,11 @@ function drawRoom(t){const lv=roomLv(),W=RMW*T,AT=me.y>31*T,Y53=AT?31*T:0,H=(AT?
  if(!AT)drawPigura(cx);if(window.FOTO30)FOTO30.gambar(cx);
  drawYard(cx,t);
  const L=roomFurn(),E=[];if(RUMAH9.props)for(const p of RUMAH9.props(lv))E.push([p.sy,9,p]);for(const f of L){if(!fitsLay(f,lv))continue;if(window.TATA25&&TATA25.sembunyi(f))continue;if(FURN[f[0]].flat)drawFurn(cx,f[0],f[1],f[2],t,f[3]);else E.push([(f[2]+FURN[f[0]].h)*T-1,0,f])}
- if(carry){const [gx,gy]=ghostPos(),F=FURN[carry.k],ok=canPut(carry.k,gx,gy);cx.globalAlpha=.6;drawFurn(cx,carry.k,gx,gy,t);cx.globalAlpha=1;cx.strokeStyle=ok?'#6cc35a':'#ef6a5a';cx.lineWidth=1;cx.strokeRect(gx*T+.5,gy*T+.5,F.w*T-1,F.h*T-1)}
+ if(carry){const [gx,gy]=ghostPos(),F=FURN[carry.k],ok=canPut(carry.k,gx,gy);cx.globalAlpha=.6;if(window.RG58)RG58.hantu((gx+F.w/2)*T,(gy+F.h)*T,()=>drawFurn(cx,carry.k,gx,gy,t));else drawFurn(cx,carry.k,gx,gy,t);cx.globalAlpha=1;cx.strokeStyle=ok?'#6cc35a':'#ef6a5a';cx.lineWidth=1;cx.strokeRect(gx*T+.5,gy*T+.5,F.w*T-1,F.h*T-1)}
  if(window.FPP57&&FPP57.tahap===1){cx.restore();return}
  for(const e of others.values())if(e.rm===me.room.host){E.push([e.ry,1,e]);if(e.pt)E.push([e.pet.y,2,e])}
  if(S.pet)E.push([mePet.y,3,mePet]);E.push([me.y+.1,4,me]);E.sort((a,b)=>a[0]-b[0]);
- for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57?FPP57.awal(e57,t,0,0):1;u57;u57=window.FPP57?FPP57.lagi():0){if(k===9)o.d(cx,t);else if(k===0)drawFurn(cx,o[0],o[1],o[2],t,o[3]);else if(k===1){drawChar(cx,o.rx,o.ry,o.lk,o.d,o.st?3:o.mv?FR[Math.floor(o.anim)%4]:0);drawHeld(cx,o.rx,o.ry,o.d,o.h,null,t)}else if(k===2)drawPet(cx,o.pet,o.pt,t,o.pa);else if(k===3)drawPet(cx,mePet,S.pet,t,S.pa);
+ for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.awalF(e57,'r',0,0,t):FPP57.awal(e57,t,0,0):window.RG58?RG58.awal(e57,'r',0,0):1;u57;u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.lagiF():FPP57.lagi():window.RG58?RG58.lagi():0){if(k===9)o.d(cx,t);else if(k===0)drawFurn(cx,o[0],o[1],o[2],t,o[3]);else if(k===1){drawChar(cx,o.rx,o.ry,o.lk,o.d,o.st?3:o.mv?FR[Math.floor(o.anim)%4]:0);drawHeld(cx,o.rx,o.ry,o.d,o.h,null,t)}else if(k===2)drawPet(cx,o.pet,o.pt,t,o.pa);else if(k===3)drawPet(cx,mePet,S.pet,t,S.pa);
   else{drawChar(cx,me.x,me.y,S.look,me.d,me.sit?3:me.mv?FR[Math.floor(me.anim)%4]:0);const h=held();if(h&&IT[h].tool&&!me.sit)drawHeld(cx,me.x,me.y,me.d,h,null,t)}}}
  if(window.KEL29)KEL29.garis(cx);
  for(const p of parts)R(cx,Math.round(p.x),Math.round(p.y),1,1,p.c);
@@ -4213,7 +4213,7 @@ function drawRoom(t){const lv=roomLv(),W=RMW*T,AT=me.y>31*T,Y53=AT?31*T:0,H=(AT?
  if(me.room.own&&lv<2&&!AT)for(const [lx,ly] of RUMAH9.lock(lv))label('Bisa diperluas dengan upgrade',sx(lx*T),sy(ly*T),'rgba(20,16,32,.78)','#f0e8ff',11);
  if(window.ASUH28)for(const k of ASUH28.nama())if(lt53(k.y))label(k.n,sx(k.x),sy(k.y)+11*dpr,'rgba(14,12,32,.7)','#ffd0de',10);
  label(`${me.room.name} · ${HLV_N[lv]}`,cv.width/2,((cv.width/dpr<720?60:8)+19)*dpr,'#3a2412','#ffcf4a',13);
- const tag=(x,y,name,col,ex)=>{let top=sy(y-30);const h=label(name,sx(x),top,'rgba(14,12,32,.78)',col,12);top-=h+3*dpr;if(ex.emo&&ex.emo.until>now)top-=label(ex.emo.k,sx(x),top,'#fffbea','#c43c5c',15)+3*dpr;if(ex.bub&&ex.bub.until>now)bubble(ex.bub.t,sx(x),top+6*dpr)};
+ const tag=(x,y,name,col,ex)=>{let top=sy(y-30*(window.RG58?RG58.k:1));const h=label(name,sx(x),top,'rgba(14,12,32,.78)',col,12);top-=h+3*dpr;if(ex.emo&&ex.emo.until>now)top-=label(ex.emo.k,sx(x),top,'#fffbea','#c43c5c',15)+3*dpr;if(ex.bub&&ex.bub.until>now)bubble(ex.bub.t,sx(x),top+6*dpr)};
  for(const e of others.values())if(e.rm===me.room.host&&lt53(e.ry))tag(e.rx,e.ry-(e.gn29|0),e.n,'#ffffff',e);tag(me.x,me.y-(me.gn29|0),S.name,'#ffcf4a',me);
  if(!uiBlock()){const a=roomAct(),K=touch?'A':'E';if(a)label(`${K} · ${a.t}`,sx(me.x),sy(me.y)+24*dpr,'#ffcf4a','#1a1426',12)}}
 /* papan penunjuk arah */
@@ -4761,7 +4761,7 @@ function tileOf(x,y){return [Math.floor(x/T),Math.floor((y-3)/T)]}
 let OX=0,OY=0,S_=3,dpr=1,VW=0,VH=0;
 cv.addEventListener('pointerdown',e=>{if(uiBlock())return;$('#emoP').hidden=true;if(me.room){roomClick(e);return}if(RACE&&RACE.joined&&RACE.started&&!myRF&&!RACE.over){hop();return}if(frozen())return;const r=cv.getBoundingClientRect();const wx=((e.clientX-r.left)*dpr-OX)/S_,wy=((e.clientY-r.top)*dpr-OY)/S_;
  let tg=null;for(const n of ALL())if(Math.abs(wx-n.x)<11&&wy>n.y-24&&wy<n.y+4)tg=n;
- const ctx_=Math.floor(wx/T),cty=Math.floor(wy/T);
+ const [bx58,by58]=window.RG58?RG58.balik(wx,wy):[wx,wy],ctx_=Math.floor(bx58/T),cty=Math.floor(by58/T);
  if(me.sit){if(!tg&&me.sit.tx===ctx_&&me.sit.ty===cty)return;standUp()}
  const [sx,sy]=tileOf(me.x,me.y);
  if(!tg&&inb(ctx_,cty)&&SEAT.has(ob[I(ctx_,cty)])&&!npcT.has(I(ctx_,cty))){if(Math.hypot(ctx_*T+8-me.x,cty*T+12-me.y)<24){sitAt(ctx_,cty);return}
@@ -4771,7 +4771,7 @@ cv.addEventListener('pointerdown',e=>{if(uiBlock())return;$('#emoP').hidden=true
   const tx=Math.floor(tg.x/T),ty=Math.floor(tg.y/T);let best=null;
   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(!dx&&!dy)continue;const a=tx+dx,b=ty+dy;if(solidT(a,b))continue;const p=findPath(sx,sy,a,b);if(p&&(Math.hypot(dx,dy)<=2.3)&&(!best||p.length<best.length))best=p}
   if(best){path=best;pendingTalk=tg;pendingSeat=null}return}
- let tx=Math.floor(wx/T),ty=Math.floor(wy/T);let p=findPath(sx,sy,tx,ty);
+ let tx=ctx_,ty=cty;let p=findPath(sx,sy,tx,ty);
  if(!p){outer:for(let rad=1;rad<=2;rad++)for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){p=findPath(sx,sy,tx+dx,ty+dy);if(p)break outer}}
  if(p){path=p;pendingTalk=null;pendingSeat=null;clickFx={x:wx,y:wy,t:performance.now()}}});
 let clickFx=null;
@@ -4799,7 +4799,7 @@ function updZone(force){const z=zoneAt(me.x,me.y);if(z===me.z&&!force)return;con
  $('#zn').innerHTML=esc(ZN[z])+(z==='rapat'?'<i>Khusus</i>':'');chanUI();
  if(z==='rapat'){enterRapat();if(!force)toast('Ruang Rapat: chat di sini hanya sampai ke yang ada di dalam')}else if(prev==='rapat')leaveRapat();
  renderPlayers();pushPresence(true)}
-const hit=(x,y)=>{const b=(px,py)=>solidT(Math.floor(px/T),Math.floor(py/T));return b(x-5,y-5)||b(x+4,y-5)||b(x-5,y-1)||b(x+4,y-1)};
+const hit=(x,y)=>{const b=window.RG58?(px,py)=>RG58.padat(px,py,solidT,'u'):(px,py)=>solidT(Math.floor(px/T),Math.floor(py/T));return b(x-5,y-5)||b(x+4,y-5)||b(x-5,y-1)||b(x+4,y-1)||!!window.RG58&&RG58.celah(x,y,solidT,MW,MH)};
 let tick=0;
 function update(dt,t){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=140*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;if(p.l<=0)parts.splice(i,1)}
@@ -4842,7 +4842,7 @@ if(started){const e0=Math.round(S.en);S.en=Math.max(0,Math.min(100,S.en-dt/30+(m
 
 /* ---------- gambar ---------- */
 let cx=cv.getContext('2d');
-function resize(){dpr=Math.min(window.devicePixelRatio||1,2);const w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));{const s0=Math.max(2,Math.round(Math.min(cv.width,cv.height)/(T*13))),tj=s0/(window.JAUH31||(document.body.classList.contains('touch')?1.12:1.2)),n=Math.max(1,Math.round(tj));let k=1;if(n>=3&&Math.abs(n/tj-1)<.07)S_=n;else if(window.TAMPIL31&&TAMPIL31.tk>1)S_=tj;else{S_=s0;k=s0/tj} if(k>1){dpr*=k;cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr))}}VW=cv.width/S_;VH=cv.height/S_}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);const w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));{const s0=Math.max(2,Math.round(Math.min(cv.width,cv.height)/(T*13))),tj=(window.RG58?RG58.zum:1)*s0/(window.JAUH31||(document.body.classList.contains('touch')?1.12:1.2)),n=Math.max(1,Math.round(tj));let k=1;if(window.RG58&&RG58.zum>1){S_=RG58.pas(tj);k=Math.max(1,S_/tj);if(k===1&&Math.abs(S_/tj-1)>.2)S_=tj}else if(n>=3&&Math.abs(n/tj-1)<.07)S_=n;else if(window.TAMPIL31&&TAMPIL31.tk>1)S_=tj;else{S_=s0;k=s0/tj} if(k>1){dpr*=k;cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr))}}VW=cv.width/S_;VH=cv.height/S_}
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 function drawCharOld(c,x,y,lk,d,f){x=Math.round(x);y=Math.round(y);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x-4,y-2,9,2);c.fillRect(x-5,y-1,11,1);c.drawImage(sprite(lk,d,f),x-9,y-21+(f===3?3:0))}
 function drawCat(c,x,y,t){const X=Math.round(x)-6,Y=Math.round(y)-9,o='#f0953a',dk='#c96d1f';if(t)R(c,X+1,Y+8,10,1,'rgba(0,0,0,.25)');
@@ -4901,7 +4901,7 @@ function draw(t){
  if(started&&!FUN)E.push([me.y+.1,6,me]);
  E.push([40*T,10,null]);E.push([40*T+1,21,null]);E.push([33*T+15,11,null]);E.push([16*T+14,12,null]);for(const [x,y] of PLAMP)E.push([y*T+13,13,null]);
  E.sort((a,b)=>a[0]-b[0]);let drew13=0;
- for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57?FPP57.awal(e57,t,0,0):1;u57;u57=window.FPP57?FPP57.lagi():0){
+ for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.awalF(e57,'u',0,0,t):FPP57.awal(e57,t,0,0):window.RG58?RG58.awal(e57,'u',0,0):1;u57;u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.lagiF():FPP57.lagi():window.RG58?RG58.lagi():0){
   if(k===0){if(DESA18)DESA18.pohon(cx,o);else cx.drawImage(TREEC[o.v],o.x-16,o.y-42)}
   else if(k===1){if(DESA18)DESA18.lampu(cx,o);else cx.drawImage(LAMPC,o.x-5,o.y-30)}
   else if(k===2)drawCrystal(cx,o.x,o.y,t,o.id);
@@ -4920,17 +4920,17 @@ function draw(t){
   else if(RACE&&RACE.joined&&RACE.started&&!RACE.over){const up=Math.sin(Math.max(0,hopT)/.15*Math.PI)*5;drawChar(cx,me.x,me.y-up,S.look,me.d,0);drawSack(cx,me.x,me.y,up)}
   else{drawChar(cx,me.x,me.y-(kend&&!me.sit?4:0),S.look,me.d,!kend&&me.mv?FR[Math.floor(me.anim)%4]:me.sit?3:0);drawKend(cx);const h=held();if(!me.sit&&h&&IT[h].tool)drawHeld(cx,me.x,me.y,me.d,h,fi.st?[fi.bx,fi.by,fi.st>=2?1:0]:null,t)}}}
  {const mo=new Date().getMonth();if(me.x>=262*T&&!me.room&&(mo>10||mo<1))for(let i=0;i<66;i++)R(cx,(262+i)*T+6,5*T+9+(i%2)*2,3,3,['#ff4a4a','#ffd84a','#4adf6a','#4a9aff'][(i+Math.floor(t*2))%4]);}
- {const tg=tgC();if(tg)for(const n of NPCS)if(npcHere(n)&&Math.hypot(n.x-tg.x,n.y-tg.y)<3&&vis(n.x,n.y)){const b=Math.round(Math.sin(t*5)*1.5),y=Math.round(n.y)-34+b,X=Math.round(n.x);R(cx,X-2,y-1,4,9,'#3a2412');R(cx,X-1,y,2,6,'#ffd84a');R(cx,X-1,y+7,2,2,'#ffd84a')}}
+ {const tg=tgC();if(tg)for(const n of NPCS)if(npcHere(n)&&Math.hypot(n.x-tg.x,n.y-tg.y)<3&&vis(n.x,n.y)){const b=Math.round(Math.sin(t*5)*1.5),y=Math.round(n.y-34*(window.RG58?RG58.k:1))+b,X=Math.round(n.x);R(cx,X-2,y-1,4,9,'#3a2412');R(cx,X-1,y,2,6,'#ffd84a');R(cx,X-1,y+7,2,2,'#ffd84a')}}
  if(window.KEL29&&!me.room)KEL29.garis(cx);
  for(const p of parts)R(cx,Math.round(p.x),Math.round(p.y),1,1,p.c);
  if(window.DUNIA53)DUNIA53.daerah(t);drawNight(t);drawPM(t);drawRain(t);W5.scr(t);if(BURU)BURU.scr(t);
  /* layar */
  cx.setTransform(1,0,0,1,0,0);
  const sx=x=>x*S_+OX,sy=y=>y*S_+OY;
- if(!BANKM())for(const L of LABELS)if(!L.p53)label(L.t,sx(L.x),sy(L.y)-2*dpr,'#3a2412','#ffcf4a',12);if(me.x>=262*T&&!me.room&&!BANKM())for(const [t_,x_,y_] of (MLAB[me.fl|0]||[]))label(t_,sx(x_*T),sy(y_*T)-2*dpr,'#3a2412','#ffcf4a',12);
- houseLabels(sx,sy);signLabels(sx,sy);{const g=titik();if(g&&!me.room){label('Antar ke sini',sx(g.x),sy(g.y-20),'#ffcf4a','#1a1426',12);arrowTo(sx(g.x),sy(g.y),'#ffcf4a',t)}}{if(window.BAJAJ43)BAJAJ43.label(sx,sy,t);const g=W5.tgt();if(g&&!me.room){label(g.t,sx(g.x),sy(g.y-22),'#7fd4ff','#10243a',12);arrowTo(sx(g.x),sy(g.y),'#7fd4ff',t)}}{const w=!FUN&&!MG&&!(window.KURSI19&&KURSI19())&&(wahana()||(!me.room&&(kerjaLabel()||kotaAct()||(BURU&&BURU.lbl())||W5.lbl()||W3.lbl())));if(w)label((touch?'Tekan A':'Tekan E')+': '+w,sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13)}if(!me.room&&(dekat(KLN)||dekat(SWL)||dekat(PGG)||ED.some(dekat)||dekat(LPS)||TANT.some(dekat)||dekat(HOT)||dekat(TENDA)||(me.x>=262*T&&[BAJU,HEWAN,FOOD,...(BANKM()?[TELLER]:[]),EXT,JOB1,JOB2,BUKU,MAINAN,FOTO,...ESC].some(dekat))||dekat(BANKD)))label((touch?'Tekan A':'Tekan E')+': buka/ambil',sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13);if(!me.room&&dekat(SUM))label((touch?'Tekan A':'Tekan E')+': lihat dari puncak',sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13);{const h=!RIDE&&halte();if(h)label((touch?'Tekan A':'Tekan E')+': naik kereta '+h.t,sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13)}if(nightMarket()&&!me.room)label('Pasar Malam',sx(24*T),sy(2*T+4),'#c43c5c','#fff3b0',12);if(me.z==='lapangan'||(RACE&&!RACE.over)){label('Start balap karung',sx(93*T),sy(13*T),'#3a2412','#ffcf4a',11);label('Finis',sx(93*T),sy(21*T+4),'#3a2412','#ffcf4a',11)}
+ if(!BANKM())for(const L of LABELS)if(!L.p53)label(L.t,sx(L.x),sy(window.RG58?RG58.ly(L.x,L.y):L.y)-2*dpr,'#3a2412','#ffcf4a',12);if(me.x>=262*T&&!me.room&&!BANKM())for(const [t_,x_,y_] of (MLAB[me.fl|0]||[]))label(t_,sx(x_*T),sy(y_*T)-2*dpr,'#3a2412','#ffcf4a',12);
+ houseLabels(...(window.RG58?RG58.sxy(sx,sy):[sx,sy]));signLabels(sx,sy);{const g=titik();if(g&&!me.room){label('Antar ke sini',sx(g.x),sy(g.y-20),'#ffcf4a','#1a1426',12);arrowTo(sx(g.x),sy(g.y),'#ffcf4a',t)}}{if(window.BAJAJ43)BAJAJ43.label(sx,sy,t);const g=W5.tgt();if(g&&!me.room){label(g.t,sx(g.x),sy(g.y-22),'#7fd4ff','#10243a',12);arrowTo(sx(g.x),sy(g.y),'#7fd4ff',t)}}{const w=!FUN&&!MG&&!(window.KURSI19&&KURSI19())&&(wahana()||(!me.room&&(kerjaLabel()||kotaAct()||(BURU&&BURU.lbl())||W5.lbl()||W3.lbl())));if(w)label((touch?'Tekan A':'Tekan E')+': '+w,sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13)}if(!me.room&&(dekat(KLN)||dekat(SWL)||dekat(PGG)||ED.some(dekat)||dekat(LPS)||TANT.some(dekat)||dekat(HOT)||dekat(TENDA)||(me.x>=262*T&&[BAJU,HEWAN,FOOD,...(BANKM()?[TELLER]:[]),EXT,JOB1,JOB2,BUKU,MAINAN,FOTO,...ESC].some(dekat))||dekat(BANKD)))label((touch?'Tekan A':'Tekan E')+': buka/ambil',sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13);if(!me.room&&dekat(SUM))label((touch?'Tekan A':'Tekan E')+': lihat dari puncak',sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13);{const h=!RIDE&&halte();if(h)label((touch?'Tekan A':'Tekan E')+': naik kereta '+h.t,sx(me.x),sy(me.y-40),'#ffcf4a','#1a1426',13)}if(nightMarket()&&!me.room)label('Pasar Malam',sx(24*T),sy(2*T+4),'#c43c5c','#fff3b0',12);if(me.z==='lapangan'||(RACE&&!RACE.over)){label('Start balap karung',sx(93*T),sy(13*T),'#3a2412','#ffcf4a',11);label('Finis',sx(93*T),sy(21*T+4),'#3a2412','#ffcf4a',11)}
  const now=performance.now();
- const tag=(x,y,name,col,extra)=>{let top=sy(y-30);const h=label(name,sx(x),top,'rgba(14,12,32,.78)',col,12);top-=h+3*dpr;
+ const tag=(x,y,name,col,extra)=>{let top=sy(y-30*(window.RG58?RG58.k:1));const h=label(name,sx(x),top,'rgba(14,12,32,.78)',col,12);top-=h+3*dpr;
   if(extra.mark){const b=Math.sin(t*5)*2*dpr;top-=label(extra.mark,sx(x),top+b,'#ffcf4a','#1a1426',13)+3*dpr}
   if(extra.emo&&extra.emo.until>now)top-=label(extra.emo.k,sx(x),top,'#fffbea','#c43c5c',15)+3*dpr;
   if(extra.bub&&extra.bub.until>now)bubble(extra.bub.t,sx(x),top+6*dpr)};
@@ -5006,7 +5006,8 @@ function buildLight(sc){const W=sc.w*T,H=sc.h*T,k48=W*H>1.2e6?.25:1,m=mk(W*k48,H
 /* petak dan tabrakan */
 const SOLID='#xcpvkbmqBMKOTSHPRhV';
 const solidT=(sc,x,y)=>x<0||y<0||x>=sc.w||y>=sc.h||SOLID.includes(sc.g[y][x])||!!(window.GAR25&&GAR25.naik&&GAR25.larang(sc,x,y));
-const hitS=(sc,x,y)=>solidT(sc,Math.floor((x-5)/T),Math.floor((y-5)/T))||solidT(sc,Math.floor((x+4)/T),Math.floor((y-5)/T))||solidT(sc,Math.floor((x-5)/T),Math.floor((y-1)/T))||solidT(sc,Math.floor((x+4)/T),Math.floor((y-1)/T));
+const hitS0=(sc,x,y)=>solidT(sc,Math.floor((x-5)/T),Math.floor((y-5)/T))||solidT(sc,Math.floor((x+4)/T),Math.floor((y-5)/T))||solidT(sc,Math.floor((x-5)/T),Math.floor((y-1)/T))||solidT(sc,Math.floor((x+4)/T),Math.floor((y-1)/T));
+const hitS=(sc,x,y)=>{if(!window.RG58||sc!==A.sc||RG58.k===1)return hitS0(sc,x,y);const pd=(a,b)=>solidT(sc,a,b),b=(px,py)=>RG58.padat(px,py,pd,sc.q43?'k':'a');return b(x-5,y-5)||b(x+4,y-5)||b(x-5,y-1)||b(x+4,y-1)||RG58.celah(x,y,pd,sc.w,sc.h)};
 function bfs(sc,sx,sy,tx,ty,okT){const W=sc.w,H=sc.h;if(tx<0||ty<0||tx>=W||ty>=H)return null;const prev=new Int32Array(W*H).fill(-2),q=[sx+sy*W];prev[sx+sy*W]=-1;let qi=0;
  const free=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(!solidT(sc,x,y)||(okT&&x===tx&&y===ty));
  while(qi<q.length){const i=q[qi++],x=i%W,y=(i/W)|0;if(x===tx&&y===ty){const p=[];let j=i;while(j!==-1){p.push([j%W,(j/W)|0]);j=prev[j]}p.reverse();return p.slice(1)}
@@ -8136,7 +8137,7 @@ function sitS(s){me.sitFrom={x:me.x,y:me.y};const [x,y]=tc(s.x,s.y);me.sit={tx:s
  if(!S.satOnce){S.satOnce=1;save();toast('Kamu duduk. Bergerak untuk berdiri lagi.')}}
 function act(){if(A.lock>0||A.ui)return;if(window.MJ48&&MJ48.e())return;if(me.sit){standUp();return}const a=nearAct();if(a){A.path=null;a.f()}}
 /* klik atau ketuk untuk berjalan di dalam adegan */
-function click(e){const sc=A.sc,r=cv.getBoundingClientRect(),wx=((e.clientX-r.left)*dpr-A.OX)/A.RS,wy=((e.clientY-r.top)*dpr-A.OY)/A.RS;let tx=Math.floor(wx/T),ty=Math.floor(wy/T);
+function click(e){const sc=A.sc,r=cv.getBoundingClientRect(),wx=((e.clientX-r.left)*dpr-A.OX)/A.RS,wy=((e.clientY-r.top)*dpr-A.OY)/A.RS,[bx58,by58]=window.RG58?RG58.balik(wx,wy):[wx,wy];let tx=Math.floor(bx58/T),ty=Math.floor(by58/T);
  if(A.lock>0)return;if(me.sit)standUp();const [sx,sy]=tileOf(me.x,me.y);
  const targ=Math.hypot(wx-me.x,wy-me.y)>4;if(!targ)return;
  let goal=null;if(!solidT(sc,tx,ty))goal=[tx,ty];else{let bd=1e9;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){const a=tx+dx,b=ty+dy;if(solidT(sc,a,b))continue;const d=Math.hypot(a-sx,b-sy);if(d<bd){bd=d;goal=[a,b]}}}
@@ -8182,7 +8183,7 @@ function D(t){const sc=A.sc,R53=window.DUNIA53&&DUNIA53.mulai(t,sc);if(!R53){if(
  const E=[];if(window.FPP57&&FPP57.tahap===1){FPP57.datar(sc,t);return}for(const p of sc.props)E.push([p.sy,0,p]);for(const a of sc.actors)if(!a.gone)E.push([a.y,1,a]);
  for(const e of others.values())if(e.sn===A.id&&!hideFromMe(e)){E.push([e.ry,2,e]);if(e.pt)E.push([e.pet.y,3,e])}
  if(S.pet)E.push([mePet.y,4,mePet]);E.push([me.y+.1,5,me]);E.sort((a,b)=>a[0]-b[0]);
- for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57?FPP57.awal(e57,t,0,0):1;u57;u57=window.FPP57?FPP57.lagi():0){if(k===0)o.d(cx,t);
+ for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.awalF(e57,'a',0,0,t):FPP57.awal(e57,t,0,0):window.RG58?RG58.awal(e57,'a',0,0):1;u57;u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.lagiF():FPP57.lagi():window.RG58?RG58.lagi():0){if(k===0)o.d(cx,t);
   else if(k===1){if(o.pre)o.pre(cx,t);drawChar(cx,o.x,o.y,o.lk,o.d,o.sit?3:o.mv?FR[Math.floor(o.an)%4]:0);if(o.post)o.post(cx,t);if(o.carry)drawCarry(cx,o.x+(o.d===2?-5:o.d===3?5:0),o.y-10,o.carry,t)}
   else if(k===2)drawChar(cx,o.rx,o.ry,o.lk,o.d,o.st?3:o.mv?FR[Math.floor(o.anim)%4]:0);
   else if(k===3)drawPet(cx,o.pet,o.pt,t,o.pa);else if(k===4)drawPet(cx,mePet,S.pet,t,S.pa);
@@ -8195,8 +8196,8 @@ function D(t){const sc=A.sc,R53=window.DUNIA53&&DUNIA53.mulai(t,sc);if(!R53){if(
  {if(!sc.lm)buildLight(sc);const dk=sc.gelap??darkness(clockH());cx.globalAlpha=(sc.gelap===undefined?.08:0)+dk*.5;if(A.id==='naik_ojek'||A.id==='naik_perahu'||A.id==='naik_gantung')cx.drawImage(sc.lm,8,8,1,1,-4e3,-4e3,9e3,9e3);else cx.drawImage(sc.lm,0,0,sc.w*T,sc.h*T);cx.globalAlpha=Math.min(1,.18+dk*.5+Math.sin(t*2.3)*.02);cx.globalCompositeOperation='lighter';cx.drawImage(sc.lg,0,0,sc.w*T,sc.h*T);cx.globalCompositeOperation='source-over';cx.globalAlpha=1}}
  cx.setTransform(1,0,0,1,0,0);
  for(const [x,y,s,fg,size,bg] of A.txt){if(bg)label(s,SX(x),SY(y),bg,fg,size);else{cx.font=`600 ${Math.round(size*dpr)}px 'Pixelify Sans',sans-serif`;cx.fillStyle=fg;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s,SX(x),SY(y))}}
- const tag=(x,y,name,col,ex)=>{let top=SY(y-30);const h=label(name,SX(x),top,'rgba(14,12,32,.78)',col,12);top-=h+3*dpr;if(ex.emo&&ex.emo.until>now)top-=label(ex.emo.k,SX(x),top,'#fffbea','#c43c5c',15)+3*dpr;if(ex.bub&&ex.bub.until>now)bubble(ex.bub.t,SX(x),top+6*dpr)};
- for(const a of sc.actors){if(a.gone)continue;if(a.say&&a.say.until>now)bubble(a.say.t,SX(a.x),SY(a.y-(a.sit?26:30)));else if(a.n&&Math.hypot(a.x-me.x,a.y-me.y)<44)label(a.n,SX(a.x),SY(a.y-30),'rgba(58,36,18,.72)','#f6e3b0',10)}
+ const tag=(x,y,name,col,ex)=>{let top=SY(y-30*(window.RG58?RG58.k:1));const h=label(name,SX(x),top,'rgba(14,12,32,.78)',col,12);top-=h+3*dpr;if(ex.emo&&ex.emo.until>now)top-=label(ex.emo.k,SX(x),top,'#fffbea','#c43c5c',15)+3*dpr;if(ex.bub&&ex.bub.until>now)bubble(ex.bub.t,SX(x),top+6*dpr)};
+ for(const a of sc.actors){if(a.gone)continue;if(a.say&&a.say.until>now)bubble(a.say.t,SX(a.x),SY(a.y-(a.sit?26:30)*(window.RG58?RG58.k:1)));else if(a.n&&Math.hypot(a.x-me.x,a.y-me.y)<44)label(a.n,SX(a.x),SY(a.y-30*(window.RG58?RG58.k:1)),'rgba(58,36,18,.72)','#f6e3b0',10)}
  if(sc.doors)for(const d of sc.doors){const [x,y]=tc(d.x,d.y),L=d.x===0,dx=L?13:-13;label((L?'◂ ':'')+d.n+(L?'':' ▸'),SX(x+dx),SY(y+2),'rgba(14,12,32,.72)','#ffe9a8',10)}
  if(sc.marks)sc.marks(t);
  if(window.ASUH28)for(const k of ASUH28.nama())label(k.n,SX(k.x),SY(k.y)+11*dpr,'rgba(14,12,32,.7)','#ffd0de',10);
@@ -23091,7 +23092,7 @@ function kembali(i){const o=U.PL[U.P].O[i];if(o.lv>lvS())return;pil={b:1,i,o,o0:
 function bawaan(){say({n:'Tata rumah',icon:3,d:0,d0:0},[{t:'Kembalikan semua perabot bawaan ke letak awalnya? Perabot yang kamu beli tidak ikut berubah.',o:[['Kembalikan',()=>{closeDlg();const lv=lvS();S.tata[U.P]=[];U.OV=S.tata[U.P];U.segar();/* perabot beli yang tertimpa dipindah ke gudang */let n=0;S.furn=S.furn.filter(f=>{if(fitsLay(f,lv))return true;S.fst[f[0]]=Math.min(99,(S.fst[f[0]]||0)+1);n++;return false});const [tx,ty]=tileOf(me.x,me.y);if(ty<31&&(!U.jalur(S.furn,LAY[lv])||roomSolid(tx,ty))){me.x=R9.SX*T+8;me.y=R9.SY*T+12}simpanTata();setel();gambarBar();toast(n?`Letak bawaan kembali. ${n} perabot belian masuk gudang karena tempatnya terpakai.`:'Letak bawaan kembali.')}],['Batal',closeDlg]]}])}
 function mode(v){if(v&&!(me.room&&me.room.own))return;if(!v&&pil)batal();if(v&&carry)cancelCarry(true);on=!!v;doc.documentElement.classList.toggle('nata25',on);if(on){const rb=$('#rb');doc.documentElement.style.setProperty('--rb25',(rb.offsetTop||140)+'px');toggleFur(false);standUp();path=null}gambarBar()}
 /* petak yang ditunjuk; barang tinggi juga kena kalau badannya yang diketuk */
-const petak=e=>{const q=cv.getBoundingClientRect();return [Math.floor((((e.clientX-q.left)*dpr-ROX)/ROS)/T),Math.floor((((e.clientY-q.top)*dpr-ROY)/ROS)/T)]};
+const petak=e=>{const q=cv.getBoundingClientRect();let a=((e.clientX-q.left)*dpr-ROX)/ROS,b=((e.clientY-q.top)*dpr-ROY)/ROS;if(!pil&&window.RG58)[a,b]=RG58.balik(a,b);return [Math.floor(a/T),Math.floor(b/T)]};
 const kena=(x,y)=>{const lv=lvS();for(const dy of [0,1,2]){const o=R9.objs(lv).find(o=>x>=o.x&&x<o.x+o.w&&y+dy>=o.y&&y+dy<o.y+o.h);if(o&&(dy<1||dy<(TINGGI[o.k]||(/sofa|kursi|kasur|tanaman|lampu/.test(o.k)?26:14))/16))return {o};let j=furnAt(x,y+dy,S.furn,0);if(j>=0&&dy<2)return {j}}const j=furnAt(x,y,S.furn,1);return j>=0?{j}:null};
 const boleh=e=>on&&me.room&&me.room.own&&e.target===cv&&!uiBlock();
 addEventListener('pointerdown',e=>{if(!boleh(e))return;const [x,y]=petak(e);const h=kena(x,y);
@@ -27583,7 +27584,7 @@ function komplek(q,t){const s=siap(q.id),sq=s.q43,dalam=X.ds&&A.id===q.id,ox=Mat
   /* orang dan kendaraan di lorong depan: bagian atasnya menonjol ke halaman komplek */
   if(!me.room){const ds=(x,y)=>y>-4&&y<44&&x>CX-40&&x<CX+VW+40;for(const w of WALKERS)if(ds(w.x,w.y))E.push([w.y-q.oy,1,{x:w.x-q.ox,y:w.y-q.oy,lk:w.lk,d:w.d,mv:w.mv,an:w.anim||w.an||0}]);for(const e of others.values())if(!e.sn&&!e.rm&&!hideFromMe(e)&&ds(e.rx,e.ry))E.push([e.ry-q.oy,2,Object.assign(Object.create(e),{rx:e.rx-q.ox,ry:e.ry-q.oy})]);if(W.LALIN48)for(const v of LALIN48.MB)if(v.s&&ds(v.x,v.y))E.push([v.y-q.oy,6,Object.assign(Object.create(v),{x:v.x-q.ox,y:v.y-q.oy})])}
   if(started&&di(me.x,me.y)){if(S.pet)E.push([mePet.y,4,mePet]);E.push([me.y+.1,5,me])}E.sort((a,b)=>a[0]-b[0]);
-  for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57?FPP57.awal(e57,t,q.ox,q.oy):1;u57;u57=window.FPP57?FPP57.lagi():0){if(k===0)o.d(c,t);else if(k===1){if(o.pre)o.pre(c,t);drawChar(c,o.x,o.y,o.lk,o.d,o.sit?3:o.mv?FR_[Math.floor(o.an)%4]:0);if(o.post)o.post(c,t)}
+  for(const e57 of E){const [,k,o]=e57;for(let u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.awalF(e57,'k',q.ox,q.oy,t):FPP57.awal(e57,t,q.ox,q.oy):window.RG58?RG58.awal(e57,'k',q.ox,q.oy):1;u57;u57=window.FPP57&&FPP57.tahap?window.RG58?RG58.lagiF():FPP57.lagi():window.RG58?RG58.lagi():0){if(k===0)o.d(cx,t);else if(k===1){if(o.pre)o.pre(c,t);drawChar(c,o.x,o.y,o.lk,o.d,o.sit?3:o.mv?FR_[Math.floor(o.an)%4]:0);if(o.post)o.post(c,t)}
    else if(k===2)drawChar(c,o.rx,o.ry,o.lk,o.d,o.st?3:o.mv?FR_[Math.floor(o.anim)%4]:0);else if(k===6)LALIN48.gambar(c,o,t);else if(k===3)drawPet(c,o.pet,o.pt,t,o.pa);else if(k===4)drawPet(c,mePet,S.pet,t,S.pa);
    else if(dalam&&W.GAR25&&GAR25.naik)GAR25.gambar(c,t);else{drawChar(c,me.x,me.y-(kend&&!me.sit?4:0),S.look,me.d,me.sit?3:!kend&&me.mv?FR_[Math.floor(me.anim)%4]:0);drawKend(c)}}}
   if(dalam){if(W.KEL29)KEL29.garis(c);for(const q of parts)r(c,Math.round(q.x),Math.round(q.y),1,1,q.c);for(const q of A.st){c.globalAlpha=Math.max(0,Math.min(.7,q.l*.6));r(c,Math.round(q.x),Math.round(q.y),q.s||2,q.s||2,q.c||'#ffffff')}c.globalAlpha=1;if(s.fg)s.fg(c,t)}
@@ -34027,7 +34028,7 @@ let AKU=null;L48.aku=()=>AKU;
   if(!J.tetap&&k>.9&&u>LT)for(let i=0;i<3;i++){const a=u*5+i*2.1,hx=x+J.s*13+Math.cos(a)*8,hy=y-9+Math.sin(a)*3;r(c,hx-1,hy,3,1,'#ffe25c');r(c,hx,hy-1,1,3,'#fff6b4')}}}
 /* ---------- tabrakan ---------- */
 let kebal=0,mrh=0,tenang=0,pul=0,cdS=0,lx=0,ly=0,lpj=0;const padat48=(x,y)=>{if(!L48.K)return hit(x,y);const g=ADG._A.sc.g,q=(a,b)=>{const z=g[Math.floor(b/T)],k=z&&z[Math.floor(a/T)];return k===undefined||k==='x'||k==='#'};return q(x-5,y)||q(x+5,y)||q(x-5,y-4)||q(x+5,y-4)};
-L48.masuk=(v,x,y,m)=>{const [a,b]=DV[v.f],u=(x-v.x)*a+(y-v.y)*b,w=Math.abs((x-v.x)*b)+Math.abs((y-v.y)*a),n=pjgA(v);return u>-n+2-m&&u<n+2+m&&w<(a?Math.min(9,lbr(v)):lbr(v))-1+m};
+L48.masuk=(v,x,y,m)=>{const [a,b]=DV[v.f],u=(x-v.x)*a+(y-v.y)*b,w=Math.abs((x-v.x)*b)+Math.abs((y-v.y)*a),k58=window.RG58?RG58.k:1,n=pjgA(v)*k58;return u>-n+2-m&&u<n+2+m&&w<(a?Math.min(9,lbr(v)):lbr(v))*k58-1+m};
 const geser=(x,y,a,b,n)=>{let X=x,Y=y;for(let i=0;i<n;i++){const nx=X+a,ny=Y+b;if(padat48(nx,ny))break;X=nx;Y=ny}return [X,Y]};
 function kenaAku(v,sp,b,pel,dari){L48.akhir=v;const nk=kend|0,mob=nk===5||nk===6||nk===-1||nk===7;let D=Math.max(4,Math.round((6+sp*.33)*b*(mob?.35:nk?.8:1)*(dari?.5:1)));const h0=S.hp==null?100:S.hp;S.hp=dari?Math.min(h0,Math.max(25,h0-D)):Math.max(0,h0-D);if(dari)D=Math.ceil(h0-S.hp);kebal=mob?1.6:2.8;mrh=.5;tenang=0;fx(me.x+(mob?0:14),me.y-34,'-'+D,'#ff6a5a');FX.push({tp:'bar',a:h0,b:S.hp,t0:performance.now()});ledak((me.x+v.x)/2,(me.y+v.y)/2-12,mob?.8:1);if(v.k!=='-'||v.asli)bekas(v,14+Math.round(sp*.22));guncang(mob?5:7+sp*.03,mob?260:380);L48.bunyi('tabrak');try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}
  const [a,c]=DV[v.f],sm=a?(me.y<v.y?-1:1):(me.x<v.x?-1:1);const xa=me.x,ya=me.y;let q=geser(me.x,me.y,a*2,c*2,mob?5:Math.min(17,8+Math.round(sp*.08)));q=geser(q[0],q[1],a?0:sm*2,a?sm*2:0,mob?5:8);if(mob){me.x=q[0];me.y=q[1]}path=null;ADG._A.path=null;pendingTalk=null;pendingSeat=null;if(me.sit)standUp();if(fi.st)stopFish();
@@ -34091,7 +34092,7 @@ L48._={fx,ledak,debu,guncang,bekas,kenaAku,FX,BAN};
 /* ---------- rem otomatis kendaraan pemain: melambat kalau ada kendaraan atau orang tepat di depannya ---------- */
 if(typeof KSPD!=='undefined'){let kr=1;L48.rem=()=>kr;const hitung=()=>{let ix=0,iy=0;if(uiBlock())return 1;if(keys.has('arrowleft')||keys.has('a'))ix--;if(keys.has('arrowright')||keys.has('d'))ix++;if(keys.has('arrowup')||keys.has('w'))iy--;if(keys.has('arrowdown')||keys.has('s'))iy++;ix+=joy.x;iy+=joy.y;if(!ix&&!iy&&path&&path[0]){ix=path[0][0]*T+8-me.x;iy=path[0][1]*T+12-me.y}const l=Math.hypot(ix,iy);if(l<.1)return 1;const dx=ix/l,dy=iy/l,sp=100*KSPD[kend];let mau=sp;
  const cek=(x,y,hx,hy,vx,vy)=>{const a=x-me.x,b=y-me.y+3;if(Math.abs(a)>190||Math.abs(b)>190)return;for(const t of [0,.25,.5,.8]){const X=a+vx*t,Y=b+vy*t,u=X*dx+Y*dy,w=Math.abs(X*dy-Y*dx),e=hx*Math.abs(dx)+hy*Math.abs(dy)+8,z=hx*Math.abs(dy)+hy*Math.abs(dx)+6;if(w>z||u<1)continue;const g=u-e,ik=vx*dx+vy*dy;if(t&&(g>sp*t+18||Math.abs(ik)>20&&ik>0))continue;const s=Math.sqrt(Math.max(0,2*240*(g-3)))+(t?0:Math.max(0,ik)*.95);if(s<mau)mau=s}};
- for(const v of MB)if(v.s){const [a,b]=DV[v.f],h=a!==0;cek(v.x,v.y,h?pjgA(v):lbr(v),h?lbr(v):pjgA(v),a*v.v,b*v.v)}for(const v of W4.VS)if(v.on){const [a,b]=DV[v.f],h=a!==0;cek(v.x,v.y-6,h?28:13,h?12:20,a*v.sp,b*v.sp)}
+ for(const v of MB)if(v.s){const [a,b]=DV[v.f],h=a!==0,k58=window.RG58?RG58.k:1;cek(v.x,v.y,(h?pjgA(v):lbr(v))*k58,(h?lbr(v):pjgA(v))*k58,a*v.v,b*v.v)}for(const v of W4.VS)if(v.on){const [a,b]=DV[v.f],h=a!==0;cek(v.x,v.y-6,h?28:13,h?12:20,a*v.sp,b*v.sp)}
  for(const o of L48.orang)if(!o.aku)cek(o.x,o.y,10,8,o.vx||0,o.vy||0);return Math.max(.26,Math.min(1,mau/sp))};
  const u0=update;update=function(dt,t){const k=kend,ok=started&&k&&KSPD[k]>0&&!me.sit&&bisaKena()&&(diKota48()||L48.K);if(!ok){kr=1;return u0.apply(this,arguments)}const s0=KSPD[k],m=hitung();kr=m<kr?m:Math.min(m,kr+dt*2.4);KSPD[k]=s0*kr;try{return u0.apply(this,arguments)}finally{KSPD[k]=s0}}}
 
@@ -37828,6 +37829,116 @@ Q._t={get A(){return A},get dasar(){return dasar},get ubahan(){return ubahan},ge
 gambar();mulai();
 })()}catch(e){console.error('akun56',e)}
 /* <<< akun56 */
+/* >>> rg58 */
+/* ===== rg58: jarak yang lebih renggang. Letak petak, pintu, simpanan, dan data teman tidak berubah; benda dan orang digambar lebih kecil di titik pijaknya, jadi jalan, halaman, dan sela antarbenda terasa lebih lebar ===== */
+try{(()=>{
+const W=window,K0=.75,R=W.RG58={K:K0,k:1,mati:0};
+/* ---------- kanvas pengukur: fungsi gambar lama dipanggil sekali, hanya dicatat batasnya ---------- */
+const C2=CanvasRenderingContext2D.prototype,M=mk(8,8).getContext('2d');let m=[1,0,0,1,0,0],tum=[],b=null,jj=null,KT_=[];const catat=(a,c,d,e)=>{if(KT_.length<900&&d>a&&e>c)KT_.push([a,c,d,e])};
+const titik=(x,y)=>{const X=m[0]*x+m[2]*y+m[4],Y=m[1]*x+m[3]*y+m[5];if(X<b[0])b[0]=X;if(X>b[2])b[2]=X;if(Y<b[1])b[1]=Y;if(Y>b[3])b[3]=Y};
+const kotak=(x,y,w,h)=>{const B=b;b=[1e9,1e9,-1e9,-1e9];titik(x,y);titik(x+w,y+h);if(m[1]||m[2]){titik(x+w,y);titik(x,y+h)}const q=b;b=B;catat(q[0],q[1],q[2],q[3]);if(q[0]<b[0])b[0]=q[0];if(q[1]<b[1])b[1]=q[1];if(q[2]>b[2])b[2]=q[2];if(q[3]>b[3])b[3]=q[3]};
+{const o=(n,f)=>{M[n]=f},kali=(a,b_,c,d,e,f)=>{const [A,B,C,D,E,F]=m;m=[A*a+C*b_,B*a+D*b_,A*c+C*d,B*c+D*d,A*e+C*f+E,B*e+D*f+F]};
+ o('save',()=>{tum.push(m.slice())});o('restore',()=>{if(tum.length)m=tum.pop()});
+ o('translate',(x,y)=>kali(1,0,0,1,x,y));o('scale',(x,y)=>kali(x,0,0,y,0,0));o('rotate',a=>{const c=Math.cos(a),s=Math.sin(a);kali(c,s,-s,c,0,0)});o('transform',kali);
+ o('setTransform',function(a,b_,c,d,e,f){if(typeof a==='object'&&a)({a,b:b_,c,d,e,f}=a);m=[a,b_,c,d,e,f]});o('resetTransform',()=>{m=[1,0,0,1,0,0]});o('getTransform',()=>({a:m[0],b:m[1],c:m[2],d:m[3],e:m[4],f:m[5]}));
+ const nampak=g=>{const s=g==='i'?1:M[g];return M.globalAlpha>.02&&!(typeof s==='string'&&/,\s*0\)$/.test(s))};
+ o('fillRect',(x,y,w,h)=>{if(nampak('fillStyle'))kotak(x,y,w,h)});o('strokeRect',(x,y,w,h)=>kotak(x-1,y-1,w+2,h+2));o('clearRect',()=>{});
+ o('drawImage',function(im){const a=arguments,n=a.length;if(!im||!nampak('i'))return;if(n<5)kotak(a[1],a[2],im.naturalWidth||im.width||1,im.naturalHeight||im.height||1);else if(n<9)kotak(a[1],a[2],a[3],a[4]);else kotak(a[5],a[6],a[7],a[8])});
+ const jt=(x,y,q)=>{q=q||0;for(const [u,v] of [[x-q,y-q],[x+q,y+q]]){const X=m[0]*u+m[2]*v+m[4],Y=m[1]*u+m[3]*v+m[5];if(X<jj[0])jj[0]=X;if(X>jj[2])jj[2]=X;if(Y<jj[1])jj[1]=Y;if(Y>jj[3])jj[3]=Y}};
+ o('beginPath',()=>{jj=[1e9,1e9,-1e9,-1e9]});jj=[1e9,1e9,-1e9,-1e9];o('moveTo',jt);o('lineTo',jt);M.moveTo=(x,y)=>jt(x,y);M.lineTo=(x,y)=>jt(x,y);o('rect',(x,y,w,h)=>{jt(x,y);jt(x+w,y+h)});o('roundRect',(x,y,w,h)=>{jt(x,y);jt(x+w,y+h)});o('arc',(x,y,r)=>jt(x,y,r));o('ellipse',(x,y,a,c)=>jt(x,y,Math.max(a,c)));o('quadraticCurveTo',(a,c,x,y)=>{jt(a,c);jt(x,y)});o('bezierCurveTo',(a,c,d,e,x,y)=>{jt(a,c);jt(d,e);jt(x,y)});o('arcTo',(a,c,x,y)=>{jt(a,c);jt(x,y)});o('closePath',()=>{});
+ const isi=()=>{if(jj[2]<jj[0])return;catat(jj[0],jj[1],jj[2],jj[3]);if(jj[0]<b[0])b[0]=jj[0];if(jj[1]<b[1])b[1]=jj[1];if(jj[2]>b[2])b[2]=jj[2];if(jj[3]>b[3])b[3]=jj[3]};o('fill',isi);o('stroke',isi);o('clip',()=>{});
+ for(const n of ['fillText','strokeText'])o(n,(s,x,y)=>{const w=String(s).length*4;kotak(x-w,y-8,w*2,10)});o('putImageData',()=>{})}
+const mulaiU=()=>{m=[1,0,0,1,0,0];tum=[];b=[1e9,1e9,-1e9,-1e9];jj=[1e9,1e9,-1e9,-1e9];KT_=[];M.globalAlpha=1;M.globalCompositeOperation='source-over'};
+/* satu fungsi gambar bisa memuat beberapa benda yang terpisah (misalnya deretan meja). Kotak yang berdekatan disatukan, tiap kumpulan punya titik pijak sendiri */
+function kumpul(L){const G=L.map(q=>q.slice());if(L.length>=900)return null;for(let u=1;u;){u=0;G.sort((p,q)=>p[0]-q[0]);for(let i=0;i<G.length;i++){const p=G[i];if(!p)continue;for(let j=i+1;j<G.length;j++){const q=G[j];if(!q)continue;if(q[0]>p[2]+5)break;if(q[1]<=p[3]+3&&q[3]>=p[1]-3){p[1]=Math.min(p[1],q[1]);p[2]=Math.max(p[2],q[2]);p[3]=Math.max(p[3],q[3]);G[j]=null;u=1}}}for(let i=G.length-1;i>=0;i--)if(!G[i])G.splice(i,1)}
+ return G}
+/* ---------- kanvas perantara: meneruskan gambar ke kanvas asli, tiap kumpulan diperkecil di titik pijaknya ---------- */
+let AS=null,KL=null,B0=null;const H={};
+{const w=(x,y)=>{const t=AS.getTransform(),X=t.a*x+t.c*y+t.e,Y=t.b*x+t.d*y+t.f,wx=(X-B0.e)/B0.a,wy=(Y-B0.f)/B0.d;let q=KL[0],d=1e9;for(const g of KL){const e=Math.max(g[0]-wx,0,wx-g[2])+Math.max(g[1]-wy,0,wy-g[3]);if(e<d){d=e;q=g}}if(q[7])return t;const k=R.k,ax=B0.a*q[4]+B0.e,ay=B0.d*q[5]+B0.f;AS.setTransform(k*t.a,k*t.b,k*t.c,k*t.d,ax+k*(t.e-ax),ay+k*(t.f-ay));return t};
+ const tengah={drawImage:a=>a.length<5?[a[1]+(a[0].width||0)/2,a[2]+(a[0].height||0)/2]:a.length<9?[a[1]+a[3]/2,a[2]+a[4]/2]:[a[5]+a[7]/2,a[6]+a[8]/2],fillRect:a=>[a[0]+a[2]/2,a[1]+a[3]/2],strokeRect:a=>[a[0]+a[2]/2,a[1]+a[3]/2],rect:a=>[a[0]+a[2]/2,a[1]+a[3]/2],roundRect:a=>[a[0]+a[2]/2,a[1]+a[3]/2],fillText:a=>[a[1],a[2]],strokeText:a=>[a[1],a[2]],moveTo:a=>a,lineTo:a=>a,arc:a=>a,ellipse:a=>a,quadraticCurveTo:a=>[a[2],a[3]],bezierCurveTo:a=>[a[4],a[5]],arcTo:a=>[a[2],a[3]]};
+ for(const n of Object.getOwnPropertyNames(C2)){const d=Object.getOwnPropertyDescriptor(C2,n);if(n==='constructor')continue;if(typeof d.value==='function'){const c=tengah[n];H[n]=c?function(){const p=c(arguments),t=w(p[0],p[1]);try{return AS[n].apply(AS,arguments)}finally{AS.setTransform(t)}}:function(){return AS[n].apply(AS,arguments)}}else if(d.get)Object.defineProperty(H,n,{get(){return AS[n]},set(v){AS[n]=v}})}}
+/* ---------- catatan benda. Benda tetap punya titik pijak tetap (tengah bawah); yang bergerak mengikuti letaknya sendiri ---------- */
+const nm=new WeakMap();let nn=1;const no=o=>{let i=nm.get(o);if(!i)nm.set(o,i=nn++);return i};
+let CT=new Map(),tmpt='',versi=0;const PETA_=new Map();const kini=()=>performance.now();Object.defineProperty(R,'CT',{get:()=>CT});
+/* tiap tempat punya catatan sendiri: dunia luar, tiap ruangan, tiap rumah */
+const tempat=()=>me.room?'r'+me.room.hi+'|'+(typeof roomLv==='function'?roomLv():0):ADG.on&&!(W.DUNIA53&&DUNIA53.R[ADG._A.id])?'s'+ADG._A.id:'d';
+const DIAM=/^(naik_|kabin43$|pk1$|kl5\d_pswt$)/;
+function pilih(){const t=tempat();if(t===tmpt)return;tmpt=t;CT=PETA_.get(t);if(!CT){if(PETA_.size>14){for(const k of PETA_.keys())if(k!=='d'){PETA_.delete(k);break}}PETA_.set(t,CT=new Map())}versi++;R.k=R.mati||t[0]==='s'&&DIAM.test(t.slice(1))?1:K0}
+R.pilih=pilih;
+const kunci=(k,o,y)=>{if(o===null||o===undefined)return k+'|'+Math.round(y);if(typeof o!=='object')return k+'|'+o;if(NS==='a'&&k===0||NS==='k'&&k===0)return k+'#'+no(o);let s=k+'|';for(const n in o){const v=o[n];if(typeof v==='function')continue;s+=typeof v==='object'&&v?'#'+no(v):typeof v==='number'?Math.round(v)+',':v+','}return s};
+/* titik pijak benda bergerak, atau null kalau benda tetap */
+const kaki=(k,o)=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;if(o===me)return [me.x,me.y];if(o===mePet)return [o.x,o.y];if(typeof o.rx==='number')return k===8&&NS==='u'||k===3&&(NS==='a'||NS==='k')||k===2&&NS==='r'?[o.pet.x,o.pet.y]:[o.rx,o.ry];
+ if(NS==='a'||NS==='k'){if(k===0)return null;return typeof o.x==='number'?[o.x,o.y]:null}if(NS==='r')return null;
+ const q=o.v&&typeof o.v==='object'&&typeof o.v.x==='number'?o.v:o.walk&&typeof o.walk.x==='number'?o.walk:null;if(q)return [q.x,q.y];if(k===18)return [o.x,(o.d>0?20:18)*T+4];if(k===0||k===1||k===2||k===3||k===4||k===7||k===9||k===14||k===22)if(typeof o.x==='number')return [o.x,o.y];return null};
+const duduk=(k,o)=>o===me?!!me.sit:!!(o.sit||o.st);
+let NS='u',lg=0,sk=0,kr=null,cc=null;
+R.awal=(e,ns)=>{if(R.k===1)return 1;NS=ns;const [y,k,o]=e;
+ const p=kaki(k,o);if(p){const q=duduk(k,o)?kursi(p[0],p[1]):null;if(q&&!q[7])pasangG(q,p);else pasang(p[0],p[1]);return 2}
+ if(y<0||y>9e4)return 1;
+ const q=kunci(k,o,y);let r=CT.get(q);const n=kini();if(!r){if(CT.size>6000){CT.clear();versi++}CT.set(q,r={q,k,o,y,ns,n:0,t:0,b:null,gr:0,kl:null})}kr=r;r.y=y;r.lt=n;
+ if(r.gr||r.n<4&&n>=r.t){lg=1;mulaiU();cc=cx;cx=M;return 1}
+ gambarR(r);return 2};
+const pasang=(x,y)=>{sk=1;cx.save();cx.translate(x,y);cx.scale(R.k,R.k);cx.translate(-x,-y)};
+/* orang yang duduk ikut bergeser bersama kursinya */
+const pasangG=(q,p)=>{sk=1;cx.save();const k=R.k;cx.translate(q[4]+(p[0]-q[4])*k,q[5]+(p[1]-q[5])*k);cx.scale(k,k);cx.translate(-p[0],-p[1])};
+const gambarR=r=>{if(!r.b||r.besar)return;if(r.kl.length===1){if(r.kl[0][7])return;pasang(r.kl[0][4],r.kl[0][5]);return}sk=2;AS=cx;KL=r.kl;B0=cx.getTransform();cx.save();cx=H};
+/* kumpulan baru untuk satu catatan */
+function susunK(r){const B=r.b;r.besar=!r.gr&&r.k!==10&&(B[2]-B[0]>30*T&&r.ns!=='a'||B[3]-B[1]>30*T);let G=r.gr||r.besar?null:kumpul(KT_);if(!G||!G.length||G.length>60)G=[B.slice()];if(G.length>1){/* percikan kecil (uap, kilau, bayangan) ikut benda terdekat */const bs=G.filter(q=>q[2]-q[0]>=9&&q[3]-q[1]>=7);if(!bs.length)G=[B.slice()];else{for(const q of G)if(!bs.includes(q)){let d=1e9,z=null;for(const p of bs){const e=Math.max(p[0]-q[2],0,q[0]-p[2])+Math.max(p[1]-q[3],0,q[1]-p[3]);if(e<d){d=e;z=p}}if(z&&d<24){z[0]=Math.min(z[0],q[0]);z[1]=Math.min(z[1],q[1]);z[2]=Math.max(z[2],q[2]);z[3]=Math.max(z[3],q[3])}else if(z)bs.push(q)}G=bs}}
+ for(const q of G){q[4]=(q[0]+q[2])/2;q[5]=q[3];q[6]=r.y}
+ /* barang yang terletak di atas meja atau rak ikut titik pijak mejanya */
+ for(const q of G){/* sekat panjang (jeruji, pembatas) tetap utuh supaya tidak ada celah */if(q[3]-q[1]>92&&q[2]-q[0]<26&&r.ns==='a'){q[7]=1;continue}const z=alas(q,r);if(z){q[4]=z[4];q[5]=z[5]}}
+ r.kl=G;versi++}
+const luasQ=q=>(q[2]-q[0])*(q[3]-q[1]);
+function alas(q,r){let z=null,d=1e9;const x=(q[0]+q[2])/2,y=q[3]-1,L=luasQ(q);for(const s of CT.values()){if(s===r||!s.kl||s.besar||s.gr||Math.abs(r.y-s.y)>26)continue;for(const p of s.kl){if(p[7]||x<=p[0]||x>=p[2]||y<=p[1])continue;const P=luasQ(p);if(q[3]<=p[3]+2&&P>L*1.15&&q[0]>=p[0]-3&&q[2]<=p[2]+3&&q[1]>=p[1]-(q[3]-q[1])*.7||P>L*1.8&&q[3]-q[1]<=30&&q[2]-q[0]<=30&&y<p[3]-3){const e=Math.abs(r.y-s.y)+Math.abs((p[0]+p[2])/2-x)*.02;if(e<d){d=e;z=p}}}}return z}
+R.lagi=()=>{if(R.k===1)return 0;if(lg){lg=0;cx=cc;const r=kr,n=kini();if(b[2]>b[0]){const B=b.slice();if(r.b&&Math.abs(B[0]+B[2]-r.b[0]-r.b[2])>6&&Math.abs(B[0]-r.b[0])>2&&Math.abs(B[2]-r.b[2])>2)r.gr=1;if(!r.b||r.gr||r.n===1){r.b=B;susunK(r)}}r.n++;r.t=n+[0,400,1500,4000,0][r.n];gambarR(r);return 2}
+ if(sk){if(sk===2){cx=AS;AS.setTransform(B0)}sk=0;cx.restore()}return 0};
+/* kursi: kumpulan yang memuat titik duduk ini */
+const kc=new Map();let kcV=-1;function kursi(x,y){if(kcV!==versi){kc.clear();kcV=versi}const s=Math.round(x)+','+Math.round(y);let q=kc.get(s);if(q!==undefined)return q;q=null;let d=1e9;for(const r of CT.values()){if(!r.kl||r.besar||r.gr)continue;for(const p of r.kl)if(x>p[0]-2&&x<p[2]+2&&y>p[1]+2&&y<p[3]+7&&Math.abs(p[5]-y)<26){const e=Math.abs(p[5]-y)+luasQ(p)*1e-4;if(e<d){d=e;q=p}}}kc.set(s,q);return q}
+R.zum=1.12;R.pas=tj=>tj<=4.6?4:8;resize();
+/* ---------- label dan cahaya: titik yang menempel di bangunan ikut bergeser bersama bangunannya ---------- */
+const tc58=new Map();let tcV=-1,tcT=0;
+R.titik=(x,y,at)=>{if(R.k===1)return [x,y];const n=kini();if(tcV!==versi&&n-tcT>300||n-tcT>8000){tc58.clear();tcV=versi;tcT=n}const s=Math.round(x)+','+Math.round(y)+(at||'');let q=tc58.get(s);if(q)return q;let z=null,d=1e9;const up=at?22:4;for(const r of CT.values()){if(!r.kl||r.besar||r.gr)continue;for(const p of r.kl){if(p[7]||x<p[0]-3||x>p[2]+3||y<p[1]-up||y>p[3]+4||p[3]-p[1]<14)continue;const e=(at?Math.abs(y-p[1])*.6+Math.abs(x-p[4])*.3:0)+p[3]*.02+luasQ(p)*1e-4*(at?-1:1);if(e<d){d=e;z=p}}}
+ q=z?[z[4]+(x-z[4])*R.k,z[5]+(y-z[5])*R.k]:[x,y];tc58.set(s,q);return q};
+R.ly=(x,y)=>R.titik(x,y,'L')[1];
+/* tiang lampu dan lampu dekat orang: tinggi cahaya ikut mengecil */
+const lpA=new Map();R.cahaya=L=>{if(R.k===1)return L;if(!lpA.size)for(const o of LAMPS)lpA.set(Math.round(o.x)+','+Math.round(o.y-25),o);return L.map(q=>{const o=lpA.get(Math.round(q[0])+','+Math.round(q[1]));if(o)return [o.x,o.y-25*R.k,q[2],q[3]];const p=R.titik(q[0],q[1]);return p[0]===q[0]&&p[1]===q[1]?q:[p[0],p[1],...q.slice(2)]})};
+/* ---------- tabrakan: petak padat tetap padat, hanya tepinya yang longgar mengikuti gambar yang lebih kecil ---------- */
+const mk58=new Map();let mkV=-1,mkT=0;const TRm=new Map();let trN=-1;
+const siapPohon=()=>{const n=TREES.length+LAMPS.length;if(n===trN)return;trN=n;TRm.clear();for(const L of [TREES,LAMPS])for(const o of L)TRm.set(((o.y-1)>>4)*1000+(o.x>>4),o)};
+/* pemilik satu petak: kumpulan gambar yang alasnya menutupi petak itu */
+function pemilik(tx,ty,ns){const n=kini();if(mkV!==versi&&n-mkT>250){mk58.clear();mkV=versi;mkT=n}const s=ty*1000+tx;let z=mk58.get(s);if(z!==undefined)return z;z=null;const cx_=tx*T+8,cy=ty*T+8,yb=ty*T+16;
+ if(ns==='u'){siapPohon();const o=TRm.get(s);if(o&&[TR,LA].includes(ob[I(tx,ty)])){z=[0,0,0,0,o.x,o.y];mk58.set(s,z);return z}}
+ let d=1e9;for(const r of CT.values()){if(!r.kl||r.besar||r.gr)continue;for(const p of r.kl){if(cx_<p[0]-5||cx_>p[2]+5||cy<p[1]-4||yb>p[3]+12||p[2]-p[0]<7)continue;const e=Math.max(0,p[3]-yb)+Math.max(0,yb-p[3])*2+Math.max(0,p[0]-cx_,cx_-p[2])*3;if(e<d){d=e;z=p}}}
+ mk58.set(s,z);return z}
+R.pemilik=pemilik;
+/* tembok ruangan (tersambung sampai tepi) tidak pernah longgar */
+let TB=null,tbS=null;const tembok58=(tx,ty,ns)=>{if(ns==='r')return 'Wwh# '.includes(lch(tx,ty)||' ');const c=ADG._A.sc;if(!c||tx<1||ty<1||tx>=c.w-1||ty>=c.h-1)return true;if(tbS!==c){tbS=c;TB=new Uint8Array(c.w*c.h);const q=[];const tm=(x,y)=>{if(x<0||y<0||x>=c.w||y>=c.h||TB[y*c.w+x]||c.g[y][x]!=='#')return;TB[y*c.w+x]=1;q.push([x,y])};for(let x=0;x<c.w;x++){tm(x,0);tm(x,c.h-1)}for(let y=0;y<c.h;y++){tm(0,y);tm(c.w-1,y)}for(let i=0;i<q.length;i++)for(const [a,e] of DIRS)tm(q[i][0]+a,q[i][1]+e)}return !!TB[ty*c.w+tx]};
+/* benar kalau titik ini masih tertutup benda, sesudah bendanya mengecil. pd(tx,ty) = petak padat menurut aturan lama */
+R.padat=(px,py,pd,ns)=>{const tx=Math.floor(px/T),ty=Math.floor(py/T);if(!pd(tx,ty))return false;if(!R.longgar())return true;if(ns==='u'){if(!inb(tx,ty)||isW(gr[I(tx,ty)])||gr[I(tx,ty)]===TRK)return true}else if(tembok58(tx,ty,ns))return true;const z=pemilik(tx,ty,ns);if(!z||z[7])return true;const k=R.k,qx=z[4]+(px-z[4])/k,qy=z[5]+(py-z[5])/k,ux=Math.floor(qx/T),uy=Math.floor(qy/T);if(ux===tx&&uy===ty)return true;return pd(ux,uy)&&pemilik(ux,uy,ns)===z};
+R.longgar=()=>R.k<1&&(!(W.FPP57&&FPP57.on)||!!R.fppOk);
+/* celah yang baru terbuka tidak boleh jadi jalan ke tempat yang dulu tertutup */
+let DR=null,drT=0,drK='';const jangkau=(pd,x,y,w,h)=>{const V=new Uint8Array(w*h),q=[y*w+x];V[q[0]]=1;for(let i=0;i<q.length;i++){const c=q[i],a=c%w,b_=c/w|0;for(const [e,f] of DIRS){const u=a+e,v=b_+f;if(u<0||v<0||u>=w||v>=h)continue;const j=v*w+u;if(V[j]||pd(u,v))continue;V[j]=1;q.push(j)}}return {V,w,h}};
+let akhirB=null;
+R.celah=(x,y,pd,w,h)=>{/* benar = dilarang */if(!R.longgar()||Math.abs(x-me.x)>14||Math.abs(y-me.y)>14)return false;const t=tmpt,mx=Math.floor(me.x/T),my=Math.floor((me.y-3)/T),nx=Math.floor(x/T),ny=Math.floor((y-3)/T);if(!pd(mx,my)){akhirB=[mx,my,t];return false}if(pd(nx,ny))return false;if(!akhirB||akhirB[2]!==t||Math.hypot(akhirB[0]-mx,akhirB[1]-my)>9)return false;const n=kini();if(!DR||drK!==t||n-drT>4000||!DR.V[akhirB[1]*w+akhirB[0]]){DR=jangkau(pd,akhirB[0],akhirB[1],w,h);drK=t;drT=n}return !DR.V[ny*w+nx]};
+R.sxy=(sx,sy)=>{let x0=0;return [x=>{x0=x;return sx(x)},y=>sy(R.ly(x0,y))]};
+R.hantu=(x,y,f)=>{cx.save();cx.translate(x,y);cx.scale(R.k,R.k);cx.translate(-x,-y);try{f()}finally{cx.restore()}};
+/* ketukan pada gambar yang mengecil kembali ke petak aslinya */
+R.balik=(x,y)=>{if(R.k===1||W.FPP57&&FPP57.on)return [x,y];const k=R.k;let z=null,d=-1e9;for(const r of CT.values()){if(!r.kl||r.besar||r.gr)continue;for(const p of r.kl){if(p[7])continue;const x0=p[4]+(p[0]-p[4])*k,x1=p[4]+(p[2]-p[4])*k,y0=p[5]+(p[1]-p[5])*k,y1=p[5]+(p[3]-p[5])*k;if(x<x0||x>x1||y<y0||y>y1)continue;const e=r.y-luasQ(p)*1e-3;if(e>d){d=e;z=p}}}return z?[z[4]+(x-z[4])/k,z[5]+(y-z[5])/k]:[x,y]};
+/* ---------- pandangan mata (fpp57): satu catatan r ditransformasi di titik pijaknya. Hasil [x, y, k] dalam piksel dunia ---------- */
+const NSF={u:'u',a:'a',r:'r'};
+const catR=r=>{const n0=NS;NS=r.ns;let q=null;try{q=CT.get(kunci(r.k,r.o,r.y))}finally{NS=n0}return q&&q.kl?q:null};
+R.fpp=r=>{const k=R.k;if(k===1||r.s58)return null;const gx=r.gx||0,gy=r.gy||0;const n0=NS;NS=r.ns;let p=null;try{p=kaki(r.k,r.o)}finally{NS=n0}
+ if(p){const o=r.o,z=duduk(r.k,o)?kursi(p[0],p[1]):null;if(z&&!z[7])return [z[4]+gx,z[5]+gy,k];if(z)return [p[0]+gx,p[1]+gy,k];return [p[0]+gx,p[1]+gy,k]}
+ if(!r.ada)return null;if(r.y<0||r.y>9e4)return null;const c=catR(r);if(c&&c.besar||!c&&r.w>30*T)return null;let z=c&&c.kl.length===1?c.kl[0]:null;if(z&&z[7])return null;const ty=r.jns==='tegak'?r.ay+r.yb:z&&!c.gr?z[5]:r.ay+r.by1,tx=z&&!c.gr?z[4]:(r.bx0+r.bx1)/2;return [tx+gx,ty+gy,k]};
+/* benda yang memuat beberapa kumpulan: tiap sisi dipindah saat modelnya dibangun */
+R.pecah=r=>{if(R.k===1)return null;const c=catR(r);if(!c||c.kl.length<2||c.gr||c.besar)return null;const k=R.k,G=c.kl.map(q=>[q[0]-r.ax,q[1]-r.ay,q[2]-r.ax,q[3]-r.ay,q[4]-r.ax,q[5]-r.ay,q[7]]);return {s:G.map(q=>q.map(v=>Math.round((v||0)-r.rx)).join()).join(';'),f:(Q,tg)=>{for(const q of Q){const x=(q[0]+q[3]+q[6]+q[9])/4,y=(q[1]+q[4]+q[7]+q[10])/4,z=(q[2]+q[5]+q[8]+q[11])/4;let b_=G[0],d=1e9;for(const g of G){const e=Math.max(g[0]-x,0,x-g[2])*2+Math.max(g[3]-24-y,0,y-g[3]-3)+Math.abs(g[3]-z-Math.max(g[1],Math.min(g[3],g[3]-z)))*.5;if(e<d){d=e;b_=g}}if(b_[6])continue;const ay=tg?r.yb:b_[5];for(let i=0;i<12;i+=3){q[i]=b_[4]+(q[i]-b_[4])*k;q[i+1]=ay+(q[i+1]-ay)*k;q[i+2]*=k}}}}};
+/* mengukur lebih dulu di mode mata, dibatasi per bingkai */
+let jtF=0,jtT=0;
+R.awalF=(e,ns,gx,gy,t)=>{pilih();if(R.k<1){NS=ns;const [y,k,o]=e;if(!kaki(k,o)&&y>=0&&y<9e4){const n=kini();if(n!==jtT&&n-jtT>8){jtT=n;jtF=0}const q=kunci(k,o,y);let r=CT.get(q);if(!r)CT.set(q,r={q,k,o,y,ns,n:0,t:0,b:null,gr:0,kl:null});r.y=y;if(r.n<2&&n>=r.t&&jtF<(touch?14:30)){jtF++;lg=3;kr=r;mulaiU();cc=cx;cx=M;R.e=[e,t,gx,gy];return 1}}}return FPP57.awal(e,t,gx,gy)};
+R.lagiF=()=>{if(lg===3){lg=0;cx=cc;const r=kr,n=kini();if(b[2]>b[0]){r.b=b.slice();susunK(r)}r.n++;r.t=n+[0,500,0][r.n];return FPP57.awal(...R.e)}return FPP57.lagi()};
+{const d0=draw;draw=function(t){if(started)pilih();return d0(t)}}
+})()}catch(e){console.error('rg58',e)}
+/* <<< rg58 */
 /* >>> fpp57 */
 /* ===== fpp57: pandangan dari mata karaktermu sendiri. Dunia, ruangan, orang, dan kendaraan yang sama dengan pandangan atas, hanya ditegakkan jadi tiga dimensi. Tidak mengubah aturan main ===== */
 try{(()=>{
@@ -38024,7 +38135,12 @@ function siapGL(){if(gl)return true;if(F.gagal)return false;try{
 const atr=()=>{gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,24,20)};
 function tek(w,h,d,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.NEAREST_MIPMAP_LINEAR:gl.NEAREST);if(mip&&ANI)gl.texParameterf(gl.TEXTURE_2D,ANI.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ANI.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t}
 /* tulis satu segi empat ke daftar */
-function segi(q,ox,oy,oz,sh){if(nQ>=MAKS)return;let j=nQ*24;const d=dt32,s=sh===undefined?q[20]:sh*q[20];for(let i=0;i<4;i++){d[j]=q[i*3]+ox;d[j+1]=q[i*3+1]+oy;d[j+2]=q[i*3+2]+oz;d[j+3]=q[12+i*2];d[j+4]=q[13+i*2];d[j+5]=s;j+=6}nQ++}
+let SK58=null;const G58=()=>W.RG58&&RG58.k<1?RG58:null;
+/* rg58: catatan r digambar lebih kecil di titik pijaknya */
+const ska58=r=>{const g=G58();return g?g.fpp(r):null},cam58=(c,q)=>q?Object.assign({},c,{x:q[0]+(c.x-q[0])/q[2],y:q[1]+(c.y-q[1])/q[2],z:c.z/q[2],k58:q[2]}):c,
+ m58=(M,q)=>{const [a,b,k]=q,R_=new Float32Array(16);for(let i=0;i<4;i++){R_[i]=M[i]*k;R_[4+i]=M[4+i]*k;R_[8+i]=M[8+i]*k;R_[12+i]=M[i]*a*(1-k)+M[4+i]*b*(1-k)+M[12+i]}return R_};
+if(W.RG58)W.RG58.fppOk=1;
+function segi(q,ox,oy,oz,sh){if(nQ>=MAKS)return;let j=nQ*24;const d=dt32,s=sh===undefined?q[20]:sh*q[20];for(let i=0;i<4;i++){d[j]=q[i*3]+ox;d[j+1]=q[i*3+1]+oy;d[j+2]=q[i*3+2]+oz;d[j+3]=q[12+i*2];d[j+4]=q[13+i*2];d[j+5]=s;j+=6}if(SK58){const [a,b,k]=SK58;for(j=nQ*24;j<nQ*24+24;j+=6){d[j]=a+(d[j]-a)*k;d[j+1]=b+(d[j+1]-b)*k;d[j+2]*=k}}nQ++}
 function kirim(tx,U,n0,n){if(!n)return;gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform2f(LK.U,U,U===1?1:1/AH);gl.drawElements(gl.TRIANGLES,n*6,gl.UNSIGNED_SHORT,n0*12)}
 /* ---------- tanah: potongan 256 piksel, digambar oleh fungsi gambar tanah yang lama ---------- */
 const CZ=256,CH=new Map();let gc=null,gx_=null,giliran=0;
@@ -38147,7 +38263,7 @@ function buangM(m_){if(!m_||!MSET.delete(m_))return;if(gl){gl.deleteVertexArray(
 const lepasP=q=>{if(--q.n<=0){if(q.k)SAMA.delete(q.k);BEBAS.push(q)}};
 const buangMd=q=>{if(q.md){for(const m_ of q.md.values())buangM(m_);q.md=null}};
 let nMd=0,nSg=0;
-function gambarM(m_,x,y,z,rot,c,sh,gl_){let cs=1,sn=0;if(rot){cs=Math.cos(rot);sn=Math.sin(rot)}const X=x+m_.cx*cs-m_.cy*sn-c.x,Y=y+m_.cx*sn+m_.cy*cs-c.y,Z_=z+m_.cz-c.z,w=X*c.f[0]+Y*c.f[1]+Z_*c.f[2],r=m_.r;if(w<-r)return;if(Math.abs(X*c.r[0]+Y*c.r[1])*c.fx>w+r*(c.fx+1))return;if(w-r>(RG.mal?F.R*.62:F.R*1.03)&&(!RG.kh||RG.mal&&m_!==RG.qm&&m_!==RG.qm2))return;
+function gambarM(m_,x,y,z,rot,c,sh,gl_){let cs=1,sn=0;if(rot){cs=Math.cos(rot);sn=Math.sin(rot)}const X=x+m_.cx*cs-m_.cy*sn-c.x,Y=y+m_.cx*sn+m_.cy*cs-c.y,Z_=z+m_.cz-c.z,w=X*c.f[0]+Y*c.f[1]+Z_*c.f[2],r=m_.r;if(w<-r)return;if(Math.abs(X*c.r[0]+Y*c.r[1])*c.fx>w+r*(c.fx+1))return;if((w-r)*(c.k58||1)>(RG.mal?F.R*.62:F.R*1.03)&&(!RG.kh||RG.mal&&m_!==RG.qm&&m_!==RG.qm2))return;
  gl.bindVertexArray(m_.v);gl.uniform4f(LM.O,x,y,z,sh||1);gl.uniform3f(LM.R,cs,sn,m_.k);if(gl_)gl.uniform2f(LM.W,Math.cos(gl_),Math.sin(gl_));gl.drawElements(gl.TRIANGLES,m_.n*6,gl.UNSIGNED_SHORT,0);nMd++;nSg+=m_.n;if(gl_)gl.uniform2f(LM.W,1,0)}
 /* ---------- resep: nama benda ke cara membangunnya ---------- */
 const RS57=[[/^spiral$/,'spiral'],[/^(tunjuk48|rambuT54)$/,'papan',{t:3}],[/^gapura54$/,'papan',{t:14}],
@@ -38206,8 +38322,8 @@ function kirimIsi(ak){if(!ak.isi.length)return;const b=ak.buf.slice();for(const 
 const topeng=(b,w,h,sw)=>{let H=w*31+h;for(let y=0;y<h;y++){let v=0;for(let x=0;x<w;x++){v=v*2+(b[(y*sw+x)*4+3]>100?1:0);if((x&15)===15){H=Math.imul(H^v,16777619);v=0}}H=Math.imul(H^v,16777619)}return H};
 /* ---------- bentuk sebuah catatan benda ---------- */
 function bentuk(r,buf){const w=r.w,h=r.hh,yS=r.y-r.ay,N=nama(r),dl=RG&&RG.dlm&&r.ns!=='k',bawah=r.ay+r.by1,sl=r.slot;let Q=r.qd=[];r.jns='papan';r.z0=0;r.yb=r.by1-1;const by0=r.by1-h;
- const kunci=(k,f)=>{const K_=k+'|'+Math.round((r.yb-r.by1)*4)+'|'+r.z0,mh=topeng(buf,w,h,r.sw);if(!sl.md)sl.md=new Map();let m_=sl.md.get(K_);if(!m_&&sl.lm){m_=sl.lm.get(K_);if(m_&&m_.mh===mh){sl.lm.delete(K_);sl.md.set(K_,m_);if(m_.isi){kirimIsi({buf,sw:r.sw,sh:r.sh,slot:sl,isi:m_.isi})}}else m_=null}
-  if(!m_){const ak={buf,sw:r.sw,sh:r.sh,slot:sl,isi:[],lain:[]};f(ak);kirimIsi(ak);m_=susun(r.qd,r.rx,r.by1);if(m_){m_.mh=mh;m_.isi=ak.isi.length?ak.isi:null;m_.jns=r.jns;for(const s of ak.lain)m_.sl.push(s)}sl.md.set(K_,m_||(m_={n:0,sl:[],jns:r.jns,mh}))}
+ const kunci=(k,f)=>{const g58=G58(),p58=g58?g58.pecah(r):null;r.s58=p58?1:0;const K_=k+'|'+Math.round((r.yb-r.by1)*4)+'|'+r.z0+(p58?'|'+p58.s:''),mh=topeng(buf,w,h,r.sw);if(!sl.md)sl.md=new Map();let m_=sl.md.get(K_);if(!m_&&sl.lm){m_=sl.lm.get(K_);if(m_&&m_.mh===mh){sl.lm.delete(K_);sl.md.set(K_,m_);if(m_.isi){kirimIsi({buf,sw:r.sw,sh:r.sh,slot:sl,isi:m_.isi})}}else m_=null}
+  if(!m_){const ak={buf,sw:r.sw,sh:r.sh,slot:sl,isi:[],lain:[]};f(ak);kirimIsi(ak);if(p58)p58.f(r.qd,r.jns==='tegak');m_=susun(r.qd,r.rx,r.by1);if(m_){m_.mh=mh;m_.isi=ak.isi.length?ak.isi:null;m_.jns=r.jns;for(const s of ak.lain)m_.sl.push(s)}sl.md.set(K_,m_||(m_={n:0,sl:[],jns:r.jns,mh}))}
   if(sl.lm){for(const q of sl.lm.values())buangM(q);sl.lm=null}r.qd=[];r.mdl=m_.n?m_:null;if(m_.jns)r.jns=m_.jns};
  const L=r.dft||[],kecilU=r.ns==='u'&&(r.k===18||r.k===11||r.k===20||r.k===10);
  if(r.k===30&&r.o.o===BE&&!L.some(q=>/^Z:bangku/.test(q.n||'')))return kunci('be',ak=>bangun(Q,potong(ak,0,0,w,h),r.rx,r.yb,0,'',{},null));
@@ -38972,7 +39088,7 @@ const warna=(a,b,u)=>[campur(a[0],b[0],u),campur(a[1],b[1],u),campur(a[2],b[2],u
 function langit(){const h=clockH(),dk=darkness(h),sr=h>=16&&h<20||h>=4.6&&h<7.6?Math.sin(klem(h>12?(h-16)/3.6:(h-4.6)/3,0,1)*PI):0,hj=(()=>{try{return raining()&&!(W.SALJU34&&SALJU34.turun())}catch(_){return false}})(),sl=W.SALJU34&&SALJU34.musim===3?1:0;
  let B=warna([.8,.92,.99],[.13,.15,.32],dk),C=warna([.27,.6,.95],[.03,.04,.15],dk),G=warna([1,1,1],[.4,.44,.72],dk);B=warna(B,[1,.62,.42],sr*.75);C=warna(C,[.42,.36,.68],sr*.6);G=warna(G,[1,.8,.7],sr*.5*(1-dk));if(hj){const a=[.62-.4*dk,.67-.42*dk,.74-.4*dk];B=warna(B,a,.7);C=warna(C,[a[0]*.7,a[1]*.7,a[2]*.76],.75);G=[G[0]*.84,G[1]*.88,G[2]*.94]}if(sl){B=warna(B,[.9-.6*dk,.94-.6*dk,1-.5*dk],.5)}
  const siang=h>=5.5&&h<18.5,u=siang?(h-5.5)/13:((h<12?h+24:h)-18.5)/11;return {B,C,G,dk,D:[PI/2-(-u*PI)*1-0,Math.sin(u*PI)*.95+.05,hj?.95:.8,dk],S:siang?[1,.95-.2*sr,.62-.2*sr]:[.95,.96,.86],hj}}
-function cahaya(dk){if(T0-cahT<260)return;cahT=T0;let L=[];if(RG.id[0]==='d'||RG.id[0]==='m'){if(dk>.05)for(const [x,y,j,s] of lights())L.push([x,y+16,20,j*2.1*(s||1)])}else if(RG.sc)for(const [x,y,j] of RG.sc.lamps||[])L.push([x,Math.max(y,RG.dy+6),RG.dlm?30:22,j*2.2]);else if(RG.rm)for(const [x,y] of RG.lamp)L.push([x,y,34,120]);
+function cahaya(dk){if(T0-cahT<260)return;cahT=T0;let L=[];if(RG.id[0]==='d'||RG.id[0]==='m'){if(dk>.05)for(const [x,y,j,s] of G58()?RG58.cahaya(lights()):lights())L.push([x,y+16*K58(),20*K58(),j*2.1*(s||1)])}else if(RG.sc)for(const [x,y,j] of RG.sc.lamps||[])L.push([x,Math.max(y,RG.dy+6),RG.dlm?30:22,j*2.2]);else if(RG.rm)for(const [x,y] of RG.lamp)L.push([x,y,34,120]);
  if(RG.gua)L.unshift([F.x,F.y,22,190]);for(const q of L)q[4]=Math.hypot(q[0]-F.x,q[1]-F.y)-q[3]*.5;L.sort((a,b)=>a[4]-b[4]);cahN=L.slice(0,12)}
 /* ---------- ukuran layar tiga dimensi ---------- */
 /* pilihan grafik: rendah untuk HP atau laptop yang pelan, sedang seperti semula, tinggi untuk perangkat kencang */
@@ -38998,7 +39114,8 @@ F.bingkai=t=>{const now=pn();if(!siapGL()){F.on=0;return d0(t)}
  lukisGL(L,t);hudF(t);
  const d=pn()-now;laju=laju*.95+d*.05;F.ms=laju};
 /* mata */
-function mata(){const jl=me.mv&&!me.sit,b=jl?Math.sin(me.anim*1.6)*.55:0,naik=kend&&!me.sit&&!me.room&&(!A.on||DUNIA53&&DUNIA53.di());let z=(me.sit?16:naik?(kend>=5&&kend<7?21:20):18.5)+(RG.naikZ||0)+(RG.tinggi?RG.tinggi(F.x,F.y+2):0);F.z=F.z===undefined?z:F.z+(z-F.z)*.2;{const g=RG.goy||0,tt=kiniT;KM_={x:F.x,y:F.y,z:F.z+b+(g?(Math.sin(tt*9)*.5+Math.sin(tt*3.1)*.5)*g:0)+(RG.omb?Math.sin(tt*1.3)*RG.omb:0),a:F.a,p:F.pit};if(F.kmr)F.kmr(KM_)}
+const K58=()=>{const g=G58();return g?g.k:1};
+function mata(){const jl=me.mv&&!me.sit,b=jl?Math.sin(me.anim*1.6)*.55:0,naik=kend&&!me.sit&&!me.room&&(!A.on||DUNIA53&&DUNIA53.di());let z=K58()*(me.sit?16:naik?(kend>=5&&kend<7?21:20):18.5)+(RG.naikZ||0)+(RG.tinggi?RG.tinggi(F.x,F.y+2):0);F.z=F.z===undefined?z:F.z+(z-F.z)*.2;{const g=RG.goy||0,tt=kiniT;KM_={x:F.x,y:F.y,z:F.z+b+(g?(Math.sin(tt*9)*.5+Math.sin(tt*3.1)*.5)*g:0)+(RG.omb?Math.sin(tt*1.3)*RG.omb:0),a:F.a,p:F.pit};if(F.kmr)F.kmr(KM_)}
  const as=gw/gh;let v=1.18;if(as<1.15){const hf=1.16;v=Math.min(1.62,2*Math.atan(Math.tan(hf/2)/as))}KM_.fy=1/Math.tan(v/2);KM_.fx=KM_.fy/as;const c=KM_,sa=Math.sin(c.a),ca=Math.cos(c.a),sp=Math.sin(c.p),cp=Math.cos(c.p);c.r=[ca,sa,0];c.u=[-sa*sp,ca*sp,cp];c.f=[sa*cp,-ca*cp,sp];
  const n=1.6,fr=1600,Q=(fr+n)/(fr-n),B=-2*fr*n/(fr-n),dt=v=>-(v[0]*c.x+v[1]*c.y+v[2]*c.z),R=c.r,U_=c.u,V=c.f;c.M=new Float32Array([R[0]*c.fx,U_[0]*c.fy,V[0]*Q,V[0],R[1]*c.fx,U_[1]*c.fy,V[1]*Q,V[1],R[2]*c.fx,U_[2]*c.fy,V[2]*Q,V[2],dt(R)*c.fx,dt(U_)*c.fy,dt(V)*Q+B,dt(V)]);return c}
 /* titik dunia ke layar (piksel kanvas) */
@@ -39007,19 +39124,19 @@ function lukisGL(L,t){const c=mata(),ln=langit(),dlm=RG.dlm||RG.rm&&RG.dl&&RG.dl
  nQ=0;const jl=[];for(const q of L){if(!q.tx)continue;const n=nQ;segi([q.x,q.y,0,q.x+CZ,q.y,0,q.x+CZ,q.y+CZ,0,q.x,q.y+CZ,0,0,0,1,0,1,1,0,1,1],0,0,0);jl.push([q.tx,n])}
  const nT=nQ;if(RG.qn!==RG.q.length){RG.qn=RG.q.length;buangM(RG.qm);buangM(RG.qm2);const N_=MAKSM;RG.qo=[RG.b?(RG.b[0]+RG.b[2])/2:0,RG.b?(RG.b[1]+RG.b[3])/2:0];RG.qm=susun(RG.q.slice(0,N_),RG.qo[0],RG.qo[1],4);RG.qm2=RG.q.length>N_?susun(RG.q.slice(N_),RG.qo[0],RG.qo[1],4):null}for(const q of L)if(q.qs&&q.qs.length&&!q.qm)q.qm=susun(q.qs,q.x,q.y);
  if((RG.dlm||RG.rm)&&!RG.lgt)for(const [x,y] of RG.lamp){const s=KC.lampu,h=RG.H;papan(s,x,y,h-14,-6,12,14,1+dk*.4,c)}
- const LD=F.gr?F.gr.lod:260;for(const r of LIHAT)if(r.ada&&r.slot){if(r.wh)r.jh=0;else if(!r.mdl)bendaQ(r,c);else if(r.jr>LD&&r.w<64&&r.hh<72&&!r.kd4&&r.jns!=='hewan'&&r.jns!=='balok'&&r.qd.length===0&&!(r.cr||r.kd)){r.jh=1;const x=r.ax+r.gx+r.rx+r.w/2,y=r.ay+r.gy+r.yb,dx=x-c.x,dy=y-c.y;if(dx*c.f[0]+dy*c.f[1]>0)papan(r.slot,x,y,r.z0||0,-r.w/2,r.w,r.hh,5,c)}else r.jh=0}
- if(fi.st&&KC.pel)papan(KC.pel,fi.bx,fi.by+2,fi.st>=2?-2:0,-2.5,5,6,1.1,c);
+ const LD=F.gr?F.gr.lod:260;const cU58=c;for(const r of LIHAT)if(r.ada&&r.slot){SK58=ska58(r);const c=cam58(cU58,SK58);if(r.wh)r.jh=0;else if(!r.mdl)bendaQ(r,c);else if(r.jr>LD&&r.w<64&&r.hh<72&&!r.kd4&&r.jns!=='hewan'&&r.jns!=='balok'&&r.qd.length===0&&!(r.cr||r.kd)){r.jh=1;const x=r.ax+r.gx+r.rx+r.w/2,y=r.ay+r.gy+r.yb,dx=x-c.x,dy=y-c.y;if(dx*c.f[0]+dy*c.f[1]>0)papan(r.slot,x,y,r.z0||0,-r.w/2,r.w,r.hh,5,c)}else r.jh=0}
+ SK58=null;if(fi.st&&KC.pel)papan(KC.pel,fi.bx,fi.by+2,fi.st>=2?-2:0,-2.5,5,6,1.1,c);
  for(const p of parts)if(Math.hypot(p.x-(A.on&&R53()[A.id]?0:0)-me.x,p.y-me.y)<90){const s=KC.putih;papan(s,F.x+(p.x-me.x)+c.f[0]*26,F.y+c.f[1]*26,klem(24-(p.y-me.y),1,60),-.5,1,1,1,c)}
- const nB=nQ;if(KC.bay)for(const r of LIHAT)if(r.ada&&r.jr<340&&r.z0<4){let w,h,x,y;const M_=r.mdl,s=KC.bay;if(r.kd){for(const q of r.kd){const o=q[2],ob=typeof o==='object',v=ob&&o.v,M2=ob?modelKd(o.k,o.c):modelN7(o,q[4]);if(!M2)continue;const X=v?v.x+r.gx:r.ax+r.gx+q[0],Y=v?v.y+r.gy:r.ay+r.gy+q[1]+(ob?0:2),tg=(v&&DF[v.f]!==undefined?DF[v.f]:q[3])<2,L=(M2.x1-M2.x0)*.54+3,W2=(M2.y1-M2.y0)*.5+3,a=tg?W2:L,b=tg?L:W2;for(let i=0;i<2;i++)segi([X-a,Y-b,.25+i*.03,X+a,Y-b,.25+i*.03,X+a,Y+b,.25+i*.03,X-a,Y+b,.25+i*.03,s.x,s.y,s.x+32,s.y,s.x+32,s.y+16,s.x,s.y+16,1],0,0,0)}if(r.cr&&r.cr.length>r.kd.length);continue}else if(r.kd4){const v=r.kd4&&DF[r.kf]<2||!r.kd4&&r.kd[0][3]<2;w=v?32:58;h=v?58:32;x=r.ax+r.gx;y=r.ay+r.gy}else if(r.cr){for(const q of r.cr){const X=r.ax+r.gx+q[0],Y=r.ay+r.gy+q[1];segi([X-8,Y-5.5,.25,X+8,Y-5.5,.25,X+8,Y+3.5,.25,X-8,Y+3.5,.25,s.x,s.y,s.x+32,s.y,s.x+32,s.y+16,s.x,s.y+16,1],0,0,0)}continue}else if(M_&&(r.jns==='papan'||r.jns==='hewan')&&M_.z0<5&&M_.x1-M_.x0<110&&M_.y1-M_.y0<70){w=(M_.x1-M_.x0)*1.22+3;h=(M_.y1-M_.y0)*1.3+4;const hx=r.jns==='hewan';x=r.ax+r.gx+(hx?0:r.rx+M_.cx);y=r.ay+r.gy+(hx?0:r.by1+M_.cy)+1}else if(!M_&&r.org&&!r.hw){w=13;h=6;x=r.ax+r.gx;y=r.ay+r.yb+r.gy}else continue;segi([x-w/2,y-h/2,.25,x+w/2,y-h/2,.25,x+w/2,y+h/2,.25,x-w/2,y+h/2,.25,s.x,s.y,s.x+32,s.y,s.x+32,s.y+16,s.x,s.y+16,1],0,0,0)}
- gl.viewport(0,0,gw,gh);gl.disable(gl.BLEND);gl.depthMask(true);const K=ln.B;gl.clearColor(dlm||RG.gua?.05:K[0],dlm||RG.gua?.04:K[1],dlm||RG.gua?.09:K[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const nB=nQ;if(KC.bay)for(const r of LIHAT)if(r.ada&&r.jr<340&&r.z0<4){SK58=ska58(r);let w,h,x,y;const M_=r.mdl,s=KC.bay;if(r.kd){for(const q of r.kd){const o=q[2],ob=typeof o==='object',v=ob&&o.v,M2=ob?modelKd(o.k,o.c):modelN7(o,q[4]);if(!M2)continue;const X=v?v.x+r.gx:r.ax+r.gx+q[0],Y=v?v.y+r.gy:r.ay+r.gy+q[1]+(ob?0:2),tg=(v&&DF[v.f]!==undefined?DF[v.f]:q[3])<2,L=(M2.x1-M2.x0)*.54+3,W2=(M2.y1-M2.y0)*.5+3,a=tg?W2:L,b=tg?L:W2;for(let i=0;i<2;i++)segi([X-a,Y-b,.25+i*.03,X+a,Y-b,.25+i*.03,X+a,Y+b,.25+i*.03,X-a,Y+b,.25+i*.03,s.x,s.y,s.x+32,s.y,s.x+32,s.y+16,s.x,s.y+16,1],0,0,0)}if(r.cr&&r.cr.length>r.kd.length);continue}else if(r.kd4){const v=r.kd4&&DF[r.kf]<2||!r.kd4&&r.kd[0][3]<2;w=v?32:58;h=v?58:32;x=r.ax+r.gx;y=r.ay+r.gy}else if(r.cr){for(const q of r.cr){const X=r.ax+r.gx+q[0],Y=r.ay+r.gy+q[1];segi([X-8,Y-5.5,.25,X+8,Y-5.5,.25,X+8,Y+3.5,.25,X-8,Y+3.5,.25,s.x,s.y,s.x+32,s.y,s.x+32,s.y+16,s.x,s.y+16,1],0,0,0)}continue}else if(M_&&(r.jns==='papan'||r.jns==='hewan')&&M_.z0<5&&M_.x1-M_.x0<110&&M_.y1-M_.y0<70){w=(M_.x1-M_.x0)*1.22+3;h=(M_.y1-M_.y0)*1.3+4;const hx=r.jns==='hewan';x=r.ax+r.gx+(hx?0:r.rx+M_.cx);y=r.ay+r.gy+(hx?0:r.by1+M_.cy)+1}else if(!M_&&r.org&&!r.hw){w=13;h=6;x=r.ax+r.gx;y=r.ay+r.yb+r.gy}else continue;segi([x-w/2,y-h/2,.25,x+w/2,y-h/2,.25,x+w/2,y+h/2,.25,x-w/2,y+h/2,.25,s.x,s.y,s.x+32,s.y,s.x+32,s.y+16,s.x,s.y+16,1],0,0,0)}
+ SK58=null;gl.viewport(0,0,gw,gh);gl.disable(gl.BLEND);gl.depthMask(true);const K=ln.B;gl.clearColor(dlm||RG.gua?.05:K[0],dlm||RG.gua?.04:K[1],dlm||RG.gua?.09:K[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if((!RG.dlm||RG.lgt)&&!RG.gua){gl.disable(gl.DEPTH_TEST);gl.useProgram(PL);gl.bindVertexArray(vaoL);gl.uniform4f(LL.A,c.a,c.p,1/c.fx,1/c.fy);gl.uniform3fv(LL.B,ln.B);gl.uniform3fv(LL.C,ln.C);gl.uniform3fv(LL.S,ln.S);gl.uniform4fv(LL.D,ln.D);gl.uniform1f(LL.t,t);gl.uniform1f(LL.m,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.useProgram(PG);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,VB);gl.bufferSubData(gl.ARRAY_BUFFER,0,dt32,0,nQ*24);gl.uniformMatrix4fv(LK.M,false,c.M);gl.uniform1i(LK.X,0);gl.uniform3f(LK.C,c.x,c.y,c.z);gl.uniform3fv(LK.G,G);const KB_=RG.gua?[.05,.04,.09]:dlm?[.1,.08,.12]:K;gl.uniform3fv(LK.K,KB_);const f0=dlm?900:RG.gua?130:F.R*.62,f1=dlm?1600:RG.gua?F.R:F.R*1.02;gl.uniform2f(LK.J,f0,f1);
  const la=new Float32Array(48);cahN.forEach((q,i)=>{la.set([q[0],q[1],q[2],q[3]],i*4)});gl.uniform4fv(LK.L,la);gl.uniform1f(LK.N,N);gl.uniform1f(LK.Q,.4);
  const lL=RG.lubL;if(lL){const v=new Float32Array(12);lL.forEach((q,i)=>v.set(q,i*4));gl.uniform4fv(LK.V,v)}for(const [tx,n] of jl)kirim(tx,1,n,1);if(lL)gl.uniform4fv(LK.V,new Float32Array(12));kirim(tA,1/AT,nT,nB-nT);
  gl.useProgram(PM);gl.uniformMatrix4fv(LM.M,false,c.M);gl.uniform1i(LM.X,0);gl.uniform3f(LM.C,c.x,c.y,c.z);gl.uniform3fv(LM.G,G);gl.uniform3fv(LM.K,KB_);gl.uniform2f(LM.J,f0,f1);gl.uniform4fv(LM.L,la);gl.uniform1f(LM.N,N);gl.uniform1f(LM.Q,.4);gl.uniform2f(LM.U,1/AT,1/AH);gl.bindTexture(gl.TEXTURE_2D,tA);gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW);nMd=0;nSg=0;
  if(RG.qm)gambarM(RG.qm,RG.qo[0],RG.qo[1],0,0,c);if(RG.qm2)gambarM(RG.qm2,RG.qo[0],RG.qo[1],0,0,c);for(const q of L)if(q.qm)gambarM(q.qm,q.x,q.y,0,0,c);if(RG.kh)khususG(c);liftG(c);
- const dtG=Math.min(.2,(T0-(F.tg||T0))/1000);F.tg=T0;const LR=LIHAT.filter(r=>r.ada&&(r.mdl||r.jns==='hidup'||r.cr||r.kd||r.wh));LR.sort((a,b)=>a.jr-b.jr);for(const r of LR){if(r.jh)continue;if(r.mdl){const X=r.ax+r.gx,Y=r.ay+r.gy;if(r.jns==='hewan')gambarM(r.mdl,X,Y,0,halus(r.rt||(r.rt={}),'h',RK_[r.hd===undefined?3:r.hd],dtG),c);else if(r.kd&&r.kd.length===1&&typeof r.kd[0][2]!=='object'&&r.w<30&&r.hh<30){/* barang bawaan ditaruh di belakang jok dan ikut berbelok */const q=r.kd[0],h=(r.rt||(r.rt={})).v0,a=h===undefined?RK_[q[3]]:h,co=Math.cos(a),si=Math.sin(a),dx=-11.5-r.mdl.cx,dy=-r.mdl.cy;gambarM(r.mdl,X+q[0]+dx*co-dy*si,Y+q[1]+2+dx*si+dy*co,q[2]<5?14.5:0,a,c)}else gambarM(r.mdl,X+r.rx,Y+r.by1,0,0,c)}if(r.wh)r.wh(c,dtG);if(r.cr||r.kd||r.kd4)hidupG(r,c,dtG)}
- gl.disable(gl.CULL_FACE);gl.useProgram(PG);gl.bindVertexArray(vao);
+ const dtG=Math.min(.2,(T0-(F.tg||T0))/1000);F.tg=T0;const LR=LIHAT.filter(r=>r.ada&&(r.mdl||r.jns==='hidup'||r.cr||r.kd||r.wh));LR.sort((a,b)=>a.jr-b.jr);const cL58=c;for(const r of LR){if(r.jh)continue;const s58=ska58(r),c=cam58(cL58,s58);if(s58||F.m58){gl.uniformMatrix4fv(LM.M,false,s58?m58(cL58.M,s58):cL58.M);F.m58=!!s58}if(r.mdl){const X=r.ax+r.gx,Y=r.ay+r.gy;if(r.jns==='hewan')gambarM(r.mdl,X,Y,0,halus(r.rt||(r.rt={}),'h',RK_[r.hd===undefined?3:r.hd],dtG),c);else if(r.kd&&r.kd.length===1&&typeof r.kd[0][2]!=='object'&&r.w<30&&r.hh<30){/* barang bawaan ditaruh di belakang jok dan ikut berbelok */const q=r.kd[0],h=(r.rt||(r.rt={})).v0,a=h===undefined?RK_[q[3]]:h,co=Math.cos(a),si=Math.sin(a),dx=-11.5-r.mdl.cx,dy=-r.mdl.cy;gambarM(r.mdl,X+q[0]+dx*co-dy*si,Y+q[1]+2+dx*si+dy*co,q[2]<5?14.5:0,a,c)}else gambarM(r.mdl,X+r.rx,Y+r.by1,0,0,c)}if(r.wh)r.wh(c,dtG);if(r.cr||r.kd||r.kd4)hidupG(r,c,dtG)}
+ F.m58=false;gl.disable(gl.CULL_FACE);gl.useProgram(PG);gl.bindVertexArray(vao);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(LK.Q,.02);kirim(tA,1/AT,nB,nQ-nB);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
 /* papan yang selalu menghadap mata */
 const pq=new Array(24).fill(0);
@@ -39039,7 +39156,7 @@ function hudF(t){const W_=cv.width,H_=cv.height,d=SV[5];cx.setTransform(1,0,0,1,
   if(!bs)for(const r of LIHAT)if(r.ada&&!r.gerak&&r.w>26){const X0=r.bx0+r.gx,X1=r.bx1+r.gx,Y1=r.ay+r.by1+r.gy;if(x>X0-6&&x<X1+6&&y<Y1+26&&y>Y1-r.hh-26){const e=Math.abs(Y1-y);if(e<bd){bd=e;bs=[x,Y1+3,Math.min(r.hh*.55,46),2]}}}
   if(!bs)bs=[x,y+12,24,2];ps.push([b,bs])}
  ps.sort((a,b)=>Math.hypot(b[1][0]-F.x,b[1][1]-F.y)-Math.hypot(a[1][0]-F.x,a[1][1]-F.y));
- for(const [b,[x,y,z,k]] of ps){const e=Math.hypot(x-F.x,y-F.y);if(e>(k===2?RG.dlm?130:230:110)||e<9)continue;const [X,Y,w]=keLayar(x,y,z);if(w<5||X<-80||X>W_+80)continue;if(RG.rm&&k===2){const q=RG.zn&&RG.zn(Math.floor(x/T),Math.floor(y/T));if(q!==(RG.zn&&RG.zn(Math.floor(F.x/T),Math.floor(F.y/T))))continue}if(e>40&&hal(x,y))continue;const ky=Math.round(x)+'|'+Math.round(y),o=tum_.get(ky)||0,sk=klem(95/e,.72,1);if(b[0]===1){bb0(b[1],X,Y-o);tum_.set(ky,o+40*d);continue}cx.globalAlpha=k===2?klem((250-e)/60,.25,1):1;const h=lb0(b[1],X,klem(Y,30*d,H_-60*d)-o,b[4],b[5],(b[6]||12)*sk);cx.globalAlpha=1;tum_.set(ky,o+h+2*d)}
+ for(const [b,[x,y,z,k]] of ps){const e=Math.hypot(x-F.x,y-F.y);if(e>(k===2?RG.dlm?130:230:110)||e<9)continue;const [X,Y,w]=keLayar(x,y,z*K58());if(w<5||X<-80||X>W_+80)continue;if(RG.rm&&k===2){const q=RG.zn&&RG.zn(Math.floor(x/T),Math.floor(y/T));if(q!==(RG.zn&&RG.zn(Math.floor(F.x/T),Math.floor(F.y/T))))continue}if(e>40&&hal(x,y))continue;const ky=Math.round(x)+'|'+Math.round(y),o=tum_.get(ky)||0,sk=klem(95/e,.72,1);if(b[0]===1){bb0(b[1],X,Y-o);tum_.set(ky,o+40*d);continue}cx.globalAlpha=k===2?klem((250-e)/60,.25,1):1;const h=lb0(b[1],X,klem(Y,30*d,H_-60*d)-o,b[4],b[5],(b[6]||12)*sk);cx.globalAlpha=1;tum_.set(ky,o+h+2*d)}
  tangan(t);judulG();cx.setTransform(1,0,0,1,0,0);
  /* bidikan kecil di tengah */const mx=W_>>1,my=H_>>1;cx.fillStyle='rgba(20,14,34,.55)';cx.fillRect(mx-2*d,my-2*d,4*d,4*d);cx.fillStyle='#fffbea';cx.fillRect(mx-1*d,my-1*d,2*d,2*d);
  /* petunjuk aksi */let y=touch?H_*.7:H_-104*d;const lh=[];for(const b of aku){if(b[0]===1){lh.push(b);continue}if(/^\+\d/.test(b[1])){lb0(b[1],mx,H_*.4,b[4],b[5],13);continue}if(lh.some(q=>q[1]===b[1]))continue;lh.push(b)}
